@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[시안] 자료 등록·수정 | 순천향대학교 50주년 디지털 역사관 관리</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="rs" data-page="item" data-crumb='기록 / <a href="records.html">기록관 자료</a> / 자료 등록·수정'>
+<main id="m" tabindex="-1">
+<div class="head"><h1 id="h1"></h1><p id="no" class="num-id"></p><div id="hst" style="padding-bottom:7px"></div><div class="r"><a class="b" href="records.html">목록으로</a></div></div>
+<div class="now"><h2>지금 할 일</h2><p id="now"></p></div>
+<div id="opin"></div>
+<div class="item">
+<div>
+ <h2 class="sr">이미지</h2>
+ <div class="view dark" id="view"><img id="im" alt=""></div>
+ <div class="vt" id="vt"><button type="button" class="b s" id="zoom">크게 보기</button><span class="dim sm" id="sz" style="margin:auto 0 auto auto"></span></div>
+ <h2 class="side-h">방문자 화면에서 이렇게 보입니다</h2>
+ <div class="vis dark" id="vis" aria-live="off"></div>
+ <h2 class="side-h">승인 기록</h2>
+ <ul class="logs" id="hist"></ul>
+</div>
+<form class="form" id="form" autocomplete="off" onsubmit="return false">
+ <nav class="jump" id="jump" aria-label="채우는 순서"></nav>
+ <section class="sec" id="sc1"><h2 tabindex="-1"><b class="n">1</b>자료 정보</h2>
+  <div class="f"><label for="t">자료명<em>필수</em></label><input type="text" id="t" maxlength="60"><span class="h">누가 무엇을 했는지 30자 안팎으로 적습니다.</span></div>
+  <div class="row"><div class="f"><label for="ty">자료 유형<em>필수</em></label><select id="ty"></select></div>
+  <div class="f"><label for="kd">세부 유형</label><input type="text" id="kd" placeholder="예: 흑백, 조감도"></div>
+  <div class="f"><label for="ex">분량</label><input type="text" id="ex" placeholder="예: 1매, 2쪽"></div></div>
+  <div class="f" id="du-f" hidden><label for="du">재생 시간</label><input type="text" id="du" placeholder="예: 12분 30초" style="max-width:240px"></div>
+  <div class="row" id="bk-f" hidden><div class="f"><label for="bk0">발행 기관</label><input type="text" id="bk0"></div><div class="f"><label for="bk1">발행 연도</label><input type="text" id="bk1" inputmode="numeric" maxlength="4"></div><div class="f"><label for="bk2">저자</label><input type="text" id="bk2"></div><div class="f"><label for="bk3">권호</label><input type="text" id="bk3"></div></div>
+  <div class="row"><div class="f"><label for="dt">시기</label><input type="text" id="dt" placeholder="1978, 1978-03, 1978~1979"><span class="h" id="dt-h"></span></div>
+  <div class="f" style="flex:.55"><span class="l">시기 추정</span><label class="ckl"><input type="checkbox" id="es">추정한 시기입니다</label></div>
+  <div class="f" style="flex:.6"><span class="l">시대</span><p id="era" style="padding:8px 0"></p></div></div>
+  <div class="row"><div class="f"><label for="cr">만든 사람</label><input type="text" id="cr" placeholder="자료에 적힌 이름"></div>
+  <div class="f"><label for="ho">소장처</label><input type="text" id="ho"></div>
+  <div class="f"><label for="so">출처</label><input type="text" id="so" placeholder="예: 책 이름과 쪽"></div></div>
+  <div class="row"><div class="f"><label for="aq">수집 경위<em>필수</em></label><select id="aq"></select><span class="h">모르면 확인 중을 고릅니다.</span></div>
+  <div class="f"><label for="of">원본 형태</label><select id="of"></select></div></div>
+  <div class="f"><label for="de">자료 설명<em>필수</em></label><textarea id="de" rows="3"></textarea><span class="h">언제, 어디서, 누가, 무엇을 했는지 두세 문장으로 적습니다. 확인한 것만 적습니다.</span></div>
+  <div class="f"><label for="al">대체 텍스트</label><input type="text" id="al"><span class="h">사진을 볼 수 없는 방문자에게 읽어 주는 설명입니다. 보이는 것만 적습니다.</span></div>
+ </section>
+ <section class="sec" id="sc2"><h2 tabindex="-1"><b class="n">2</b>권리와 공개</h2>
+  <div class="row"><div class="f"><label for="rs">권리 상태<em>필수</em></label><select id="rs"></select><span class="h">확인 중과 권리 미확보는 공개로 올릴 수 없습니다.</span></div>
+  <div class="f"><label for="rh">권리자</label><input type="text" id="rh"></div></div>
+  <div class="row"><div class="f"><span class="l" id="fc-l">알아볼 수 있는 얼굴<em>필수</em></span><div class="opt" role="radiogroup" aria-labelledby="fc-l"><label><input type="radio" name="fc" value="0"><span>없음</span></label><label><input type="radio" name="fc" value="1"><span>있음<small>초상 동의서를 확인합니다</small></span></label></div></div><div class="f"><span class="l" id="pv-l">개인정보 노출<em>필수</em></span><div class="opt" role="radiogroup" aria-labelledby="pv-l"><label><input type="radio" name="pv" value="0"><span>보이지 않음</span></label><label><input type="radio" name="pv" value="1"><span>보임<small>주민번호, 연락처, 성적 등</small></span></label></div></div></div>
+  <div class="f" id="cs-f"><span class="l">동의·허락서</span><div id="cs"></div><button type="button" class="t" id="csa">동의서 더하기</button></div>
+  <div class="f"><span class="l" id="vs-l">공개 수준<em>필수</em></span><div class="opt" role="radiogroup" aria-labelledby="vs-l"><label><input type="radio" name="vs" value="open"><span>공개<small>누구나 찾고 볼 수 있습니다</small></span></label><label><input type="radio" name="vs" value="limit"><span>제한 공개<small>누구나 보는 화면과 검색에는 나오지 않습니다</small></span></label><label><input type="radio" name="vs" value="closed"><span>비공개<small>관리 화면에만 남습니다</small></span></label></div></div>
+  <div class="f" id="vr-f" hidden><label for="vr">제한 공개 사유<em>필수</em></label><input type="text" id="vr" placeholder="예: 유족 동의를 확인하는 중"></div>
+  <div class="sw" style="margin-top:0"><span id="dl-l"><b>내려받기 허락</b><br><span class="dim sm">켜면 방문자 화면에 내려받기 단추가 나옵니다.</span></span><button type="button" class="tg" role="switch" aria-checked="false" aria-labelledby="dl-l" id="dl"></button></div>
+  <div class="f"><label for="ut">이용 조건</label><input type="text" id="ut"></div>
+ </section>
+ <section class="sec" id="sc3"><h2 tabindex="-1"><b class="n">3</b>연결<small>직접 쓰지 않고 목록에서 고릅니다</small></h2>
+  <div class="f"><span class="l" id="kw-l">주제어<span class="cnt" id="kw-n"></span></span><div class="chips tick" id="kw" role="group" aria-labelledby="kw-l"></div></div>
+  <div class="f"><span class="l" id="pf-l">성과</span><div class="chips tick" id="pf" role="group" aria-labelledby="pf-l"></div><span class="h">자료 설명에 성과가 분명히 나올 때만 고릅니다.</span></div>
+  <div class="row"><div class="f" id="l-pe"></div><div class="f" id="l-og"></div></div>
+  <div class="row"><div class="f" id="l-sp"></div><div class="f"><label for="sr">시리즈</label><select id="sr"></select></div></div>
+  <div class="f"><span class="l">이 자료를 쓰는 화면</span><p id="used" class="dim"></p></div>
+ </section>
+ <section class="sec" id="sc4"><h2 tabindex="-1"><b class="n">4</b>파일</h2>
+  <div class="face"><table class="files"><thead><tr><th style="width:110px">용도</th><th>파일 이름</th><th style="width:150px">크기</th><th style="width:140px"><span class="sr">할 일</span></th></tr></thead><tbody id="fl"></tbody></table></div>
+  <input type="file" id="file" accept="image/*" hidden aria-label="서비스용 이미지 파일"><input type="file" id="file-m" hidden aria-label="보존용 원본 파일">
+  <label class="ckl" style="margin-top:14px"><input type="checkbox" id="df">서비스용은 얼굴이나 개인정보를 가린 사본입니다</label>
+  <p class="h2note dim sm">보존용은 원본 그대로 비공개 저장소에 둡니다. 서비스용은 방문자 화면에 나가는 사본입니다.</p>
+ </section>
+</form>
+</div>
+<div class="dock"><div class="cks"><strong id="ck-t"></strong><div class="ckr" id="ck-b"></div><div class="ckr" id="ck-w"></div></div><div class="r">
+ <button type="button" class="b" id="sv">저장</button>
+ <button type="button" class="b p" id="rq" aria-describedby="ck-t">승인 요청 보내기</button>
+ <a class="b p" href="approvals.html" id="ap" hidden>승인 화면에서 확인하기</a></div></div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/item.js"></script>
+<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
+<div class="sch-draft" role="note">시연용 화면 · 예시 자료</div>
+</body>
+</html>

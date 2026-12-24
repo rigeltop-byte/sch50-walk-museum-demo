@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[시안] 연혁 | 순천향대학교 50주년 디지털 역사관 관리</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="rs" data-page="timeline" data-crumb='보여 줄 내용 / 연혁'>
+<main id="m" tabindex="-1">
+<div class="head"><h1>연혁</h1><p id="cnt"></p><div class="r"><a class="b" href="bulk.html?out=ev">목록 내보내기</a><button type="button" class="b" id="new">새 연혁 쓰기</button></div></div>
+<div class="now"><h2>지금 할 일</h2><p id="now"></p></div>
+<div class="ruler" id="ruler" role="group" aria-label="연도로 가기. 막대가 높을수록 그해 연혁이 많습니다"></div>
+<div class="eras" id="eras"></div>
+<div class="tools"><label class="sr" for="q">연혁 찾기</label><input type="search" id="q" placeholder="연혁 내용, 연표번호로 찾기">
+<label class="sr" for="cat">분류</label><select id="cat"></select>
+<div class="chips" id="qk" role="group" aria-label="골라 보기"><button type="button" data-q="maj" aria-pressed="false">주요 사건만</button><button type="button" data-q="nob" aria-pressed="false">해설 없는 주요 사건만</button><button type="button" data-q="noe" aria-pressed="false">근거 자료 없는 것만</button></div><span class="r dim" id="res" role="status"></span></div>
+<div class="panes tl" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div id="li" tabindex="0" aria-label="연혁 목록"></div><div class="det" id="det"></div></div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/timeline.js"></script>
+<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
+<div class="sch-draft" role="note">시연용 화면 · 예시 자료</div>
+</body>
+</html>

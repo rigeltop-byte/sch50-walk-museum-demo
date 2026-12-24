@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[시안] 오늘 할 일 | 순천향대학교 50주년 디지털 역사관 관리</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="rs" data-page="index" data-crumb='오늘'>
+<main id="m" tabindex="-1">
+<div class="head"><h1>오늘 할 일</h1></div>
+<div id="first"></div>
+<div class="cols">
+<div>
+<h2 class="h2" id="todo-h"></h2>
+<ul class="todo" id="todo"></ul>
+<h2 class="h2">보완이 필요한 기록</h2>
+<table class="fill"><thead class="sr"><tr><th>건수</th><th>내용</th><th>가는 곳</th></tr></thead><tbody id="fill"></tbody></table>
+</div>
+<aside>
+<h2 class="h2">최근에 한 일</h2>
+<ul class="logs" id="logs"></ul>
+<p style="margin-top:14px" data-for="approver chief"><a href="approvals.html#log">작업 기록 모두 보기 →</a></p>
+<h2 class="h2" style="margin-top:36px">방문자가 보는 기록</h2>
+<dl class="kv" id="sum"></dl>
+<p class="sm dim" style="margin-top:36px" data-for="chief">화면에서 승인하거나 고친 상태를 <button type="button" class="t" id="reset">처음으로 되돌리기</button></p>
+</aside>
+</div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/index.js"></script>
+<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
+<div class="sch-draft" role="note">시연용 화면 · 예시 자료</div>
+</body>
+</html>

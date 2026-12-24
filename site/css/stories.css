@@ -1,0 +1,42 @@
+/* 50개 이야기 목록. 책에서 옮긴 사진이 480px를 넘지 않도록 폭을 묶는다 */
+.st{--w:1440px;padding-bottom:var(--s6)}
+.st>*{max-width:calc(var(--w) + var(--pad)*2);margin-inline:auto;padding-inline:var(--pad)}
+.st-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 60px;padding-top:clamp(28px,3.4vw,52px)}
+.st-head h1{font-size:var(--t-h1);font-weight:700;letter-spacing:-.035em;line-height:1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.16em}
+.st-head .num{font-size:clamp(124px,16.6vw,248px);margin-left:-.05em}
+.st-head h1{white-space:nowrap}
+.st-head p{color:var(--soft);font-size:var(--t-read);line-height:1.6}
+.st-tabs{margin-top:clamp(28px,3vw,44px);border:0}
+.st-tabs a i{color:var(--lamp)}
+.st-now{min-height:0;color:var(--soft);padding-top:6px}
+.st-now:empty{display:none}
+.st-now b{color:var(--ink);margin-right:12px;font-weight:700}
+.st-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(48px,5vw,76px) clamp(20px,2.4vw,36px);margin-top:20px}
+.st-card{display:block}
+.st-card .ph{outline:1px solid rgb(143 171 219/.14);outline-offset:-1px}
+/* 사진은 늘 원본 색. 평소에는 한 단계 가라앉아 있다가 고른 이야기만 제 색과 밝기로 켜진다. 휴대폰에서는 화면 가운데에 온 줄이 켜진다 */
+.st-card .lit>img:first-child{filter:brightness(.8) saturate(.82)}
+:is(.st-card:hover .lit,.st-card:focus-visible .lit,.st-card .lit.on)>img:first-child{filter:brightness(1.05) saturate(1.06)}
+.st-ph{position:relative;display:block}
+/* 사진 이름. 어떤 사진 위에서도 읽히게 바탕을 깐다 */
+.st-cap{position:absolute;left:0;bottom:0;max-width:100%;padding:6px 12px 6px 10px;background:rgb(7 11 20/.88);font-size:14px;line-height:1.5;color:var(--ink)}
+.st-cap small{display:block;font-size:13px;line-height:1.45;color:var(--soft)}
+.st-when{display:block;margin-top:18px;font-size:16px;font-weight:700;line-height:1.5;color:var(--lamp)}
+.st-card h2{margin-top:2px;font-size:clamp(21px,1.75vw,26px);font-weight:700;letter-spacing:-.025em;line-height:1.36;transition:color .25s}
+.st-card p{margin-top:8px;max-width:25em;color:var(--soft);line-height:1.65}
+.st-card:is(:hover,:focus-visible) h2{color:#fff}
+.st-card:focus-visible{outline-offset:8px}
+/* 병원 간판이 잘리지 않게 */
+.st-card img[src*=hospital_1974],.st-card img[data-src*=hospital_1974]{object-position:50% 6%!important}
+/* 사진 이름과 사진 속 촬영 시각이 겹치지 않게 아래를 자른다 */
+.st-card img[src*=taean_2008]{object-position:50% 0!important}
+/* 사진 없는 이야기: 연도가 틀을 채운다 */
+.yb{display:flex;align-items:flex-end;aspect-ratio:3/2;padding:0 5% 5%;overflow:hidden;background:linear-gradient(160deg,#0a1222 40%,#12244a);font-size:clamp(64px,7.4vw,112px);color:#6d8cc6;outline:1px solid rgb(143 171 219/.14);outline-offset:-1px;transition:color .45s}
+.yb small{font:400 16px/1 var(--ko);letter-spacing:0;margin-left:.5em}
+.yb.on,.lit-card:is(:hover,:focus-visible) .yb{color:#e1ecfc}
+.st-more{margin-top:var(--s5)!important}
+.st-more .btn{width:100%;min-height:72px;font-size:19px;border-width:1px 0}
+.st-more i{font-weight:400;font-size:16px;color:var(--dim)}
+@media(max-width:900px){.st-list{grid-template-columns:repeat(2,minmax(0,1fr))}.yb{font-size:clamp(56px,11.5vw,104px)}}
+@media(max-width:520px){.st-list{grid-template-columns:minmax(0,1fr);gap:44px}.yb{font-size:23vw}.st-tabs{gap:0 22px}.st-head{gap:18px}}
+@media(max-width:374px){.st-head .num{font-size:112px}}

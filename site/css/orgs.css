@@ -1,0 +1,39 @@
+.og-top{padding-bottom:var(--s4)}
+.og-top h1{margin-top:10px}
+/* 대학 이름이 바뀐 길 */
+.og-name ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--s3);border-top:1px solid var(--line2)}
+.og-name li{position:relative}
+.og-name li::before{content:"";position:absolute;top:-2px;left:0;width:44px;height:3px;background:var(--lamp);box-shadow:0 0 18px 3px rgb(111 163 245/.55)}
+.og-name a{display:block;padding:34px 24px 10px 0}
+.og-name .num{display:block;font-size:clamp(72px,8.4vw,144px);color:#8ea6d2;transition:color .4s;margin-left:-.03em}
+.og-name a:hover .num,.og-name a:focus-visible .num{color:#f2f7ff}
+.og-name b.t-h2{display:block;margin-top:28px;font-size:clamp(24px,2.5vw,38px)}
+/* 갈래별 표 */
+.og{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:0 24px;margin-top:var(--s5);padding-top:22px;border-top:1px solid var(--line2)}
+.og>h2{position:sticky;top:calc(var(--top) + 20px);align-self:start}
+.og-body{padding-bottom:var(--s5)}
+.og>ol>li{display:grid;grid-template-columns:92px minmax(0,1fr) 136px;gap:0 16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.og-y{font-size:21px;line-height:32px;color:var(--soft)}
+.og-y .yn{font-weight:700}
+.og ul li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 24px;padding:2px 0}
+.og ul b{font-size:18px;line-height:28px}
+.og ul b:only-child{grid-column:1/-1}
+.og ul span{font-size:16px;line-height:28px;color:var(--soft)}
+.og .go{align-self:start;justify-content:flex-end;min-height:32px;font-size:15px;font-weight:400;color:var(--soft);white-space:nowrap}
+.og .go:hover{color:var(--lamp)}
+.og .on{background:linear-gradient(90deg,rgb(38 83 156/.55),rgb(38 83 156/.12));box-shadow:-3px 0 0 var(--lamp)}
+.og .on .og-y{color:#fff;padding-left:12px}
+@media(max-width:900px){
+.og{grid-template-columns:1fr}.og>h2{position:static;padding-bottom:16px}
+}
+@media(max-width:760px){
+.og-name ol{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--line2);margin-left:1px}
+.og-name li::before{top:22px;left:-2px;width:3px;height:44px}
+.og-name a{padding:18px 0 14px 22px}
+.og-name .num{font-size:19vw}.og-name b.t-h2{margin-top:18px}
+.og>ol>li{grid-template-columns:62px minmax(0,1fr);gap:0 10px}
+.og-y{font-size:18px}
+.og ul li{display:block;padding:2px 0 6px}
+.og ul b,.og ul span{display:block}
+.og .go{grid-column:2;justify-self:start;min-height:44px}
+}

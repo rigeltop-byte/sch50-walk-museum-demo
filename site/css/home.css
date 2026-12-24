@@ -1,0 +1,332 @@
+/* 메인. 차례: 구간 표시, 처음 화면, 걷는 연혁, 구간 머리, 입학 연도, 이야기, 기록관, 메시지, 기증, 50주년 */
+/* 화면을 돌리면 home.js가 보던 해로 되돌린다. 브라우저의 자리 맞추기가 겹치지 않게 끈다 */
+html{scroll-padding-top:116px;overflow-anchor:none}
+
+/* ---------- 구간 표시: 머리글 바로 아래에 붙어 다닌다 ---------- */
+.here{position:fixed;inset:var(--top) 0 auto;z-index:31;height:45px;padding:0 var(--pad);background:var(--bg);border-bottom:1px solid var(--line);transition:background .2s,border-color .2s}
+.clear .here{background:none;border-color:rgb(195 206 224/.2)}
+/* 구간 표시 뒤까지 그늘을 내려 사진 위에서도 읽힌다 */
+.p-home .top::before{inset:0 0 -78px;background:linear-gradient(rgb(7 11 20/.92),rgb(7 11 20/.8) 60%,rgb(7 11 20/.76) 78%,transparent)}
+.p-home .top::after{background:var(--bg);inset:0}html:not(.clear) .p-home .top::before{opacity:0}
+.here ol{display:flex;gap:0 clamp(16px,2vw,32px);height:100%;overflow-x:auto;scrollbar-width:none;position:relative}
+.here ol::-webkit-scrollbar{display:none}
+.here li{flex:none}
+.here a{display:flex;align-items:center;justify-content:center;min-width:44px;height:100%;font-size:15px;color:var(--soft);white-space:nowrap;outline-offset:-3px;transition:color .2s}
+.here a:hover{color:var(--lamp)}
+.here a[aria-current]{color:#fff;font-weight:700;box-shadow:inset 0 -3px var(--lamp)}
+.here-e:not(:empty){color:var(--lamp);margin-left:10px}
+
+/* ---------- 처음 화면 ---------- */
+.intro{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
+.it-im{position:absolute;inset:0;z-index:-1}
+.it-im img{width:100%;height:112%;object-fit:cover;object-position:50% 100%;filter:saturate(.82) brightness(.98)}
+.it-im{inset:-9% 0 0}
+.it-im::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 46%,rgb(7 11 20/.68) 62%,rgb(7 11 20/.93) 82%,var(--bg))}
+.it{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3.4vh,34px) clamp(40px,6vw,100px);align-items:end;padding:150px var(--pad) clamp(44px,7vh,72px)}
+.it h1{grid-column:1/-1;font-size:clamp(44px,7.1vw,124px);line-height:1.1;letter-spacing:-.045em;text-shadow:0 2px 40px rgb(7 11 20/.7)}
+.it h1 br{display:none}
+.it h1 b{color:var(--lamp)}
+.it-l>p{font-size:clamp(17px,1.35vw,20px);line-height:1.65;max-width:23em}
+.it-dn{display:inline-flex;align-items:center;gap:12px;min-height:48px;margin-top:10px;font-weight:700;font-size:18px}
+.it-dn::after{content:"↓";font:500 20px/1 var(--num);color:var(--lamp);animation:down 1.8s ease-in-out 4}
+@keyframes down{50%{transform:translateY(7px)}}
+.it-dn:hover{color:var(--lamp)}
+.it-f label{display:block;font-size:16px;font-weight:700;margin-bottom:10px}
+.it-f div{display:flex;height:72px;background:#fff}
+.it-f input{flex:1;min-width:0;padding:0 24px;font-size:22px;font-weight:700;color:var(--bg);outline-offset:3px}
+.it-f input::placeholder{color:#5b6985;font-weight:400;opacity:1}
+.it-f input::-webkit-search-cancel-button{display:none}
+.it-f button{flex:none;min-width:116px;background:var(--deep);color:#fff;font-weight:700;font-size:20px;margin:6px;transition:background .2s}
+.it-f button:hover{background:var(--bg)}
+.it-w{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-top:8px;font-size:17px}
+.it-w p{color:var(--soft);font-size:15px}
+.it-w ul{display:flex;flex-wrap:wrap;gap:0 24px}
+.it-w a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-weight:700;text-decoration:underline;text-decoration-color:var(--lamp);text-underline-offset:7px;text-decoration-thickness:2px}
+.it-w a:hover{color:var(--lamp)}
+.it-c{position:absolute;right:var(--pad);top:calc(var(--top) + 60px)}
+/* 사진 이름과 시기. 장면에서는 연도 바로 위, 사진의 왼쪽 아래에 둔다 */
+.it-c,.shot-c{font-size:13px;line-height:1.5;color:#fff;background:rgb(7 11 20/.72);padding:4px 10px}
+.shot-c{width:fit-content;margin-left:-10px;margin-bottom:clamp(12px,2vh,20px)}
+
+/* ---------- 걷는 연혁 ---------- */
+.stage{position:relative}
+.beat{--p:.5;position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:var(--bg);isolation:isolate}
+.walking .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+/* 다른 장면은 투명하게만 둔다. visibility나 inert로 감추면 낭독기에서 사라진다 */
+.walking .beat{position:absolute;inset:0;min-height:0;opacity:0;pointer-events:none;transition:opacity .22s}
+.walking .beat.on{pointer-events:auto;opacity:1;z-index:2;transition:opacity .38s}
+.p-home .r-in em{bottom:59px}
+.p-home .ruler::before{content:"";position:absolute;inset:-20px 0 0;z-index:-1;pointer-events:none;background:linear-gradient(transparent,rgb(7 11 20/.86) 24%,rgb(7 11 20/.94) 50%)}
+.p-home .r-in em:not(.on){color:#b4c0d3}
+/* 걷지 않는 배치에서는 글이 연도 자 밑으로 지나가므로 바탕을 막는다 */
+html:not(.walking) .ruler{position:sticky;bottom:0;background:var(--bg)}html:not(.walking) .ruler::before{display:none}
+
+/* 장면의 틀은 하나다. 위쪽 사진은 걸을수록 옆으로 흐르고 아래로 갈수록 어두워진다 */
+.shot{--h:80%;--f:52%;position:absolute;inset:0 0 auto;z-index:-2;height:var(--h);overflow:hidden;-webkit-mask:linear-gradient(#000 var(--f),transparent);mask:linear-gradient(#000 var(--f),transparent)}
+.shot img{position:absolute;left:-4%;top:0;width:108%;max-width:none;height:100%;object-fit:cover;object-position:50% var(--y,50%);transform:translateX(calc(3.4% - 6.8%*var(--p)));will-change:transform}
+/* 글자 뒤 그늘 */
+.beat::before{content:"";position:absolute;inset:34% 0 0;z-index:-1;background:linear-gradient(transparent 26%,rgb(7 11 20/.5) 56%),linear-gradient(90deg,rgb(7 11 20/.5),rgb(7 11 20/.3) 42%,transparent 70%);-webkit-mask:linear-gradient(transparent,#000 46%);mask:linear-gradient(transparent,#000 46%)}
+.b0{--y:0%}
+/* 현수막 글자가 머리글과 구간 표시 뒤에 들어가지 않게 내려 놓는다 */
+.b0 .shot{top:62px;--h:74%;--f:50%;-webkit-mask:linear-gradient(transparent,#000 9%,#000 var(--f),transparent);mask:linear-gradient(transparent,#000 9%,#000 var(--f),transparent)}
+.b1{--y:50%}.b1 img{filter:brightness(.8)}.b3{--y:100%}.b3 .shot{--h:66%;--f:66%}.b4{--y:72%}.b4 .shot{--h:73%;--f:64%}.b4 img{filter:brightness(.86) contrast(1.06)}.b5{--y:62%}
+/* 세로로 긴 사진과 작은 사진은 오른쪽에 두고 왼쪽을 어둡게 잇는다 */
+.side .shot{left:auto;width:min(66%,1000px);-webkit-mask:linear-gradient(#000 62%,transparent),linear-gradient(90deg,transparent,#000 34%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 62%,transparent),linear-gradient(90deg,transparent,#000 34%);mask-composite:intersect}
+/* 1990~1999: 뒷줄 얼굴이 구간 표시 밑에, 앞줄 얼굴이 연도 뒤에 들어가지 않게 조금 내려 놓는다 */
+.b2{--y:0%}.b2 .shot{top:52px;width:74%;-webkit-mask:linear-gradient(transparent,#000 9%,#000 62%,transparent),linear-gradient(90deg,transparent,#000 24%);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 9%,#000 62%,transparent),linear-gradient(90deg,transparent,#000 24%);mask-composite:intersect}
+.b6{--y:92%}.b6 img{filter:brightness(1.45)}.b7{--y:60%}
+
+/* 글의 자리도 하나다. 왼쪽 아래 연도·시대 이름·카피, 오른쪽 아래 그해 기록 */
+.lay{--sayh:clamp(150px,25vh,236px);display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,25vw);gap:0 clamp(32px,5vw,80px);align-items:end;min-height:inherit;padding:calc(var(--top) + 60px) var(--pad) calc(var(--bar) + 34px)}
+.walking .lay{height:100%}
+.yr{display:flex;align-items:last baseline;gap:clamp(16px,2vw,32px)}
+.yr .num{font-size:min(15.5vw,24vh);margin-left:-.04em;text-shadow:0 0 50px rgb(7 11 20/.6)}
+.era-h{font-size:clamp(24px,2.7vw,42px);font-weight:700;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;text-shadow:0 0 24px rgb(7 11 20/.9)}
+.era-h{position:relative}.era-h::before{content:"";position:absolute;inset:-12px -22px -10px -18px;z-index:-1;background:rgb(7 11 20/.66);filter:blur(16px)}
+.era-h br{display:none}
+.era-h small{font:500 17px/1 var(--num);letter-spacing:0;color:var(--soft);margin-left:8px}
+.copy{font-size:clamp(28px,min(3.4vw,5.6vh),58px);font-weight:700;line-height:1.3;letter-spacing:-.035em;min-height:2.6em;margin-top:clamp(16px,3vh,28px);max-width:17em;text-wrap:balance;text-shadow:0 0 26px rgb(7 11 20/.85)}
+.copy b{color:var(--lamp)}
+.say{height:var(--sayh);display:flex;flex-direction:column;justify-content:flex-end}
+.now{position:relative}
+.now::before{content:"";position:absolute;inset:-10px -26px -14px;z-index:-1;background:rgb(7 11 20/.88);filter:blur(18px);pointer-events:none}
+.now li{padding-top:14px;line-height:1.5;font-size:17px}
+.now li:first-child{padding-top:0}
+.now time{display:block;font:500 14px/1.5 var(--num);color:var(--lamp)}
+.now .mj span{font-weight:700;font-size:20px}
+
+/* ---------- 구간 머리: 가는 선, 구간 이름, 제목, 오른쪽에 할 일 ---------- */
+.sec{--sp:clamp(64px,8vw,112px);position:relative;padding:var(--sp) 0}
+.sec-h{margin:0 var(--pad) clamp(28px,3.4vw,48px);border-top:1px solid var(--line2);padding-top:20px;display:grid;grid-template-columns:19% minmax(0,1fr) auto;gap:8px 24px;align-items:first baseline}
+.sec-h>p{font-weight:700;font-size:17px;color:var(--lamp)}
+.sec-h h2{font-size:clamp(30px,3.7vw,58px);letter-spacing:-.035em;line-height:1.2}
+.sec-h .go{font-size:18px}
+/* 메뉴나 구간 표시로 찾아온 자리: 구간의 선이 구간 표시 바로 아래에 오게 */
+#intro,#walk{scroll-margin-top:-116px}
+.sec{scroll-margin-top:calc(28px - var(--sp))}
+#ebook{scroll-margin-top:40px}
+
+/* 나의 순천향 찾기 */
+.dial{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 17%,#000 83%,transparent);mask:linear-gradient(90deg,transparent,#000 17%,#000 83%,transparent);outline-offset:-4px}
+.dial::-webkit-scrollbar{display:none}
+.dial.drag{scroll-snap-type:none;cursor:grabbing}
+.dial-in{display:flex;width:max-content;padding:0 calc(50vw - var(--w)/2);--w:min(48vw,620px)}
+.dial span{flex:none;width:var(--w);text-align:center;scroll-snap-align:center;font:700 min(17vw,214px)/1.05 var(--num);letter-spacing:-.055em;color:#33466f;user-select:none;-webkit-user-select:none;transition:color .25s}
+.dial span.on{color:#e1ecfc}
+.dial-b{display:flex;justify-content:center;gap:6px 34px;flex-wrap:wrap}
+.dial-b button{min-height:48px;min-width:64px;font-weight:700}
+.dial-b button:hover{color:var(--lamp)}
+.find-o{display:grid;grid-template-columns:7fr 5fr;gap:60px;padding:44px var(--pad) 0}
+.find-l h3{font-size:30px}
+.find-l ol{margin-top:12px}
+.find-l li{display:grid;grid-template-columns:92px 1fr;gap:14px;padding:9px 0;font-size:18px;line-height:1.55}
+.find-l time{font:500 15px/1.85 var(--num);color:var(--lamp)}
+.find-go{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:22px}
+.find-go a{display:inline-flex;align-items:center}
+.fs{display:flex;flex-direction:column;font-size:14px;color:var(--dim)}
+.fs+.fa{margin-bottom:30px}
+.fs select{min-height:56px;font-size:26px;font-weight:700;color:var(--ink);width:100%;appearance:none;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--lamp) 50%) right 14px center/9px 9px no-repeat,linear-gradient(-45deg,transparent 50%,var(--lamp) 50%) right 5px center/9px 9px no-repeat}
+select option{background:#0f1728;color:var(--ink);font-size:16px}
+.fa{font-size:17px;min-height:58px}
+.fa time{font-size:15px;color:var(--lamp);margin-right:4px}
+
+/* ---------- 50개 이야기: 가로로 넘기는 줄 ---------- */
+.stories{--sp:clamp(44px,5vw,72px);background:var(--pane)}
+.rail{--cw:min(78vw,430px,46vh);position:relative;display:flex;gap:0 28px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--pad);padding:0 var(--pad);scrollbar-width:none;outline-offset:6px}
+.rail::-webkit-scrollbar{display:none}
+.rail>li{flex:none;width:var(--cw);scroll-snap-align:start}
+.st{display:flex;flex-direction:column;height:100%;outline-offset:-3px}
+/* 평소 흑백이고 마우스를 올린 카드, 초점이 간 카드, 지금 위치의 카드(.on)만 제 색으로 켜진다(base.css의 .lit) */
+.st .ph img{transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .45s,opacity .45s}
+.st .lit:not(.on)>img:first-child{filter:brightness(.62)}.st:is(:hover,:focus-within) .lit>img:first-child{filter:brightness(1.06)}
+.rail>li:first-child .ph img{object-position:50% 5%!important}   /* 병원 이름이 잘리지 않게 */
+.st:hover .ph img{transform:scale(1.04)}
+.st .num{font-size:42px;line-height:.8;margin:24px 0 0 -.03em;transition:color .25s}
+.st:hover .num,.st:focus-visible .num{color:var(--lamp)}
+.st strong{font-size:24px;line-height:1.36;letter-spacing:-.025em;margin-top:16px;text-wrap:balance}
+.st-s{font-size:16px;line-height:1.6;color:var(--soft);margin-top:8px}
+.st small{font-size:13px;line-height:1.55;color:#a9b6cb;margin-top:12px}
+.rail .st-all{display:flex;align-items:stretch;gap:clamp(28px,4vw,64px);width:max(var(--cw),calc(100vw - 2*var(--pad) - var(--cw) - 28px));background:var(--deep);padding:clamp(24px,2.6vw,40px)}
+.st-go{display:flex;flex-direction:column;justify-content:space-between;flex:none}
+.st-go .num{font-size:min(18vw,190px);color:#fff}
+.st-go .go{font-size:24px;color:#fff}.st-go .go::after{color:#fff}
+.st-go:hover .go{text-decoration:underline;text-underline-offset:8px}
+.st-all ul{flex:1;align-self:flex-end;max-width:460px;margin-left:auto}
+.st-all li a{display:flex;align-items:baseline;gap:14px;padding:10px 0;min-height:48px;border-top:1px solid rgb(255 255 255/.32);color:#fff;font-size:18px;font-weight:700}
+.st-all time{font-size:14px;color:#dbe7fb}.st-all i{margin-left:auto;font-size:15px;font-weight:400;color:#dbe7fb}
+.st-all li a:hover{text-decoration:underline;text-underline-offset:6px}
+/* 넘기는 단추와 자리 표시. 연도 자와 같은 눈금 */
+.rail-b{display:flex;align-items:center;gap:8px;padding:clamp(20px,3vh,32px) var(--pad) 0}
+.rail-b button{width:52px;height:52px;border:1px solid var(--line2);display:grid;place-items:center;transition:border-color .2s,color .2s}
+.rail-b button:hover{border-color:var(--lamp);color:var(--lamp)}
+.rail-b button[aria-disabled=true]{color:#5a6a88;border-color:var(--line);cursor:default}
+.rail-b svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.8}
+.rail-n{font:500 17px/1 var(--num);color:var(--soft);margin-left:16px;min-width:78px}.rail-n b{font-weight:700;font-size:24px;color:var(--ink)}
+.rail-t{display:flex;align-items:flex-end;height:24px;flex:1;max-width:300px;justify-content:space-between}
+.rail-t i{width:1px;height:12px;background:#7d8ca6}.rail-t i.past{background:#c3d0e6}.rail-t i.on{width:3px;height:24px;background:var(--lamp)}
+
+/* 최근 등록 */
+.rec-b{display:flex;gap:22px}.rec-b button{min-height:48px;min-width:56px;font-weight:700}.rec-b button:hover{color:var(--lamp)}.rec-b [aria-disabled=true]{color:#5a6a88;cursor:default}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:0 var(--pad) 24px;--h:min(46vh,430px);scrollbar-color:var(--deep) transparent;scrollbar-width:thin;outline-offset:-3px}
+.strip li{flex:none;width:calc(var(--h)*var(--r))}
+.strip .ph{height:var(--h);width:100%}
+.strip .ph img{object-fit:cover}
+/* 초점 테두리를 사진 위, 화면 안쪽에 그린다 */
+.strip a.ph:focus-visible{outline:0}
+.strip a.ph:focus-visible::after{content:"";position:absolute;inset:0;z-index:2;border:3px solid var(--lamp);box-shadow:inset 0 0 0 2px var(--bg);pointer-events:none}
+.strip p{font-size:14px;line-height:1.55;color:var(--dim);padding:12px 12px 0 0}
+.strip b{display:block;font-weight:700;font-size:16px;color:var(--ink)}
+
+/* 함께 만드는 역사관 */
+.together{background:linear-gradient(#0f1d3a,#13264a 45%,#0f1d3a)}
+/* 불빛 열셋. 열두 칸에 줄마다 서너 개씩, 높이를 어긋나게 놓아 겹치지 않는다 */
+.night{position:relative;padding:20px var(--pad) 60px}
+.stars{position:absolute;inset:-60px 0 0}
+.stars i{position:absolute;width:2px;height:2px;background:#a9c4f5}
+.msgs{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:26px 24px;align-items:start}
+.msgs li{grid-column:span 4}
+.msgs button{display:block;width:100%;text-align:left;padding:6px 6px 10px;outline-offset:4px;transition:opacity .35s}
+.msgs button::before{content:"";display:block;width:8px;height:8px;margin:14px 0 16px 6px;background:var(--lamp);box-shadow:0 0 20px 5px rgb(111 163 245/.7);transition:background .3s,box-shadow .3s;}
+.msgs.glow button::before{animation:glow 5s ease-in-out 3 alternate}
+@keyframes glow{from{opacity:.6}}
+.msgs.glow li:nth-child(3n) button::before{animation-delay:-2s}.msgs.glow li:nth-child(3n+1) button::before{animation-delay:-3.7s}
+.msgs span{display:block;font-size:19px;line-height:1.5;color:#c9d5ea;transition:color .3s}
+.msgs small{font-size:14px;color:var(--dim);display:block;margin-top:6px}
+.msgs :is(button:hover,button.on) span{color:#fff}
+.msgs :is(button:hover,button.on)::before{background:#e8f1ff;box-shadow:0 0 34px 12px rgb(111 163 245/.95)}
+.msgs.one button:not(.on,:hover){opacity:.85}
+.msgs li:nth-child(1){grid-column:2/8}.msgs li:nth-child(1) span{font-size:clamp(26px,2.9vw,44px);font-weight:700;color:var(--ink);line-height:1.4}
+.msgs li:nth-child(2){grid-column:9/13;margin-top:64px}
+.msgs li:nth-child(3){grid-column:1/4;margin-top:46px}
+.msgs li:nth-child(4){grid-column:5/10}.msgs li:nth-child(5){grid-column:10/13;margin-top:72px}
+.msgs li:nth-child(6){grid-column:6/12;margin-top:14px}
+.msgs li:nth-child(7){grid-column:2/6;grid-row:3;margin-top:44px}.msgs li:nth-child(6){grid-row:3}
+.msgs li:nth-child(8){grid-column:1/5;margin-top:58px}.msgs li:nth-child(9){grid-column:5/9;margin-top:8px}.msgs li:nth-child(10){grid-column:9/13;margin-top:66px}
+.msgs li:nth-child(11){grid-column:2/7;margin-top:20px}.msgs li:nth-child(12){grid-column:7/10;margin-top:74px}.msgs li:nth-child(13){grid-column:10/13;margin-top:20px}
+.msgs li:is(:nth-child(4),:nth-child(9),:nth-child(11)) span{font-size:24px}
+.msgs li:nth-child(6) span{font-size:clamp(24px,2.3vw,34px);font-weight:700;color:var(--ink);line-height:1.4}
+.msgs .new{animation:lamp 1.2s}.msgs .new span{font-size:22px;color:var(--ink)}
+.msg-f{display:grid;grid-template-columns:1fr 220px auto;gap:14px 34px;align-items:end;padding:20px var(--pad) 0;max-width:1240px;margin:0 auto}
+.msg-f label{display:block;font-size:14px;color:var(--dim)}
+:is(.msg-f,.give-f) input:not([type=radio]){width:100%;min-height:58px;font-size:24px;background:linear-gradient(#6b82ad,#6b82ad) 0 100%/100% 1px no-repeat}
+:is(.msg-f,.give-f) :is(input:not([type=radio]),select):focus-visible{outline-offset:-2px}
+.msg-e{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px;min-height:44px}
+.msg-e p{color:var(--lamp);font-size:16px}
+.give-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px 34px}
+/* 기증: 구간 머리의 제목과 같은 세로선에 글을 맞춘다 */
+.give-w{display:grid;grid-template-columns:19% minmax(0,1fr);gap:0 24px;padding:0 var(--pad)}.give-w>*{grid-column:2}
+.give-w>p{font-size:19px;max-width:30em;margin-bottom:16px}
+.sheet{width:min(760px,100%);margin:auto;padding:0 clamp(20px,4vw,48px) 44px;background:#0e1728;max-height:100dvh;overflow:auto}
+.sheet h2{font-size:32px}
+.give-f{display:grid;gap:24px;margin-top:26px;justify-items:start}
+.give-f fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 26px}.give-f legend,.give-f p>label{font-size:14px;color:var(--dim)}
+.give-f fieldset label{display:inline-flex;align-items:center;gap:9px;min-height:48px;font-size:18px}
+.give-f input[type=radio]{appearance:none;width:22px;height:22px;flex:none;border:2px solid #6b82ad;border-radius:50%;background:transparent}
+.give-f input[type=radio]:checked{border-color:var(--lamp);background:radial-gradient(circle,var(--lamp) 0 5px,transparent 5.8px)}
+.give-f p{width:100%}.give-f select{min-height:52px;font-size:20px;width:100%;background:linear-gradient(#6b82ad,#6b82ad) 0 100%/100% 1px no-repeat}
+.give-o{color:var(--lamp);min-height:28px}.err{display:block;color:var(--lamp);font-size:16px;margin-top:6px}
+
+/* ---------- 50주년: 어두운 파랑 면으로 끝을 알린다 ---------- */
+.y28{background:var(--deep);padding-bottom:clamp(56px,6vw,88px)}
+.y28 .sec-h{border-color:rgb(255 255 255/.45)}.y28 .sec-h>p{color:#fff}
+.y28-in{display:grid;grid-template-columns:4fr 4fr 4fr;gap:40px clamp(32px,5vw,80px);padding:0 var(--pad);align-items:start}
+.y28-l a{min-height:58px;font-size:24px}
+.y28 .go::after{color:#fff}.y28 .go:hover{color:#fff;text-decoration:underline;text-underline-offset:8px}
+.news h3{font-size:16px;font-weight:700;color:#dbe7fb;min-height:44px;display:flex;align-items:center}
+.news li{font-size:19px;padding:11px 0;border-top:1px solid rgb(255 255 255/.28)}
+.ebook{display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+.bk{width:min(230px,56vw);aspect-ratio:3/4;background:linear-gradient(90deg,#0c1424 0 5%,#070b14 6%,#0f1728 9%);padding:24px 22px 20px 34px;display:flex;flex-direction:column;font-weight:700;font-size:24px;line-height:1.36;letter-spacing:-.02em}
+.y28 .send{background:#fff;color:var(--deep);min-width:230px}.y28 .send:hover{background:#dbe7fb}
+.y28 :focus-visible{outline-color:#fff}.st-all :focus-visible{outline-color:#fff}
+.foot{border-top:0}
+.book{width:min(980px,100%);margin:auto;background:#0e1728;padding:0 clamp(20px,4vw,50px) 30px;max-height:100dvh;overflow:auto}
+.bk-p{min-height:min(480px,60dvh);display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.bk-p b{font-size:min(19vw,170px);line-height:.8;display:block}
+.bk-p h3{font-size:32px}.bk-p ul{margin-top:16px}.bk-p li{padding:7px 0;font-size:17px;line-height:1.5}
+.bk-b{display:flex;justify-content:space-between;align-items:center}.bk-b button{min-height:48px;min-width:70px;font-weight:700}.bk-b button:last-child{text-align:right}.bk-b [aria-disabled=true]{cursor:default;color:#5a6a88}
+.bk-n{font:500 14px/1 var(--num);color:var(--dim)}
+
+/* ---------- 좁은 화면 ---------- */
+@media(max-width:1000px){
+.sec-h{grid-template-columns:minmax(0,1fr) auto;gap:2px 20px}.sec-h>p{grid-column:1/-1;font-size:15px}
+.it{grid-template-columns:minmax(0,1fr)}
+.it-im{inset:0 0 auto;height:66%}.it-im img{height:100%;object-position:34% 50%}
+.it-im::after{background:linear-gradient(transparent 40%,rgb(7 11 20/.7) 74%,var(--bg))}
+/* 장면: 사진, 연도와 시대 이름, 카피, 기록의 차례로 쌓는다. 칸 높이를 정해 두어 장면이 바뀌어도 자리가 같다 */
+.lay{--sayh:clamp(64px,15vh,136px);grid-template-columns:minmax(0,1fr);align-content:end;padding-bottom:calc(var(--bar) + 20px)}
+/* 사진은 구간 표시 바로 아래에서 시작한다. 사진 속 글자가 머리글 뒤에 들어가지 않는다. --h는 사진의 아래 끝 */
+.shot,.beat.b0 .shot,.beat.b2 .shot{--h:62%;--f:52%;top:calc(var(--top) + 45px);height:calc(var(--h) - var(--top) - 45px);width:100%;-webkit-mask:linear-gradient(#000 var(--f),transparent);mask:linear-gradient(#000 var(--f),transparent)}
+.shot img{left:-14%;width:128%;transform:translateX(calc(9% - 18%*var(--p)))}
+.b4 .shot{--h:60%}
+.side .shot{width:100%;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.beat::before{inset:40% 0 0;background:rgb(7 11 20/.55)}
+.yr .num{font-size:min(26vw,17vh)}
+.copy{font-size:min(6.4vw,40px);margin-top:16px;min-height:2.6em;max-width:none}
+.say{justify-content:flex-start;margin-top:14px}.now::before{display:none}
+.now li{font-size:16px;padding-top:9px}.now .mj span{font-size:17px}
+.find-o{grid-template-columns:minmax(0,1fr);gap:36px}
+.dial-b{gap:0 22px}.dial-in{--w:64vw}.dial span{font-size:24vw}
+.find-l li{grid-template-columns:clamp(54px,16vw,82px) minmax(0,1fr);font-size:17px}
+.strip{--h:300px}
+.night{padding-bottom:40px}
+.msgs{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.msgs li:nth-child(n){margin-top:0;width:min(78%,460px)}
+.msgs li:nth-child(n) span{font-size:18px}
+.msgs li:nth-child(3n+2){align-self:flex-end;width:62%}.msgs li:nth-child(3n){margin-left:9vw;width:70%}
+.msgs li:nth-child(1) span{font-size:27px}.msgs li:nth-child(1){width:100%}
+.msgs li:is(:nth-child(4),:nth-child(9),:nth-child(11)) span{font-size:21px}.msgs li:nth-child(6) span{font-size:24px}
+.msgs button::before{margin:10px 0 12px 6px}
+.msg-f{grid-template-columns:1fr}:is(.msg-f,.give-f) .send{justify-self:stretch}
+.give-w{grid-template-columns:minmax(0,1fr)}.give-w>*{grid-column:1}
+.y28-in{grid-template-columns:1fr 1fr}
+.bk-p{grid-template-columns:1fr;gap:20px;align-content:start}.bk-p b{font-size:22vw}
+}
+@media(max-width:760px){
+.here a{font-size:14px}.here ol{gap:0 18px}
+.p-home .r-in em{bottom:56px}
+.it{padding-bottom:30px;gap:14px}.it h1{font-size:min(13.4vw,64px)}.it h1 br{display:inline}
+.it-l>p{font-size:16px}.it-l{display:contents}.it-l>p{order:1}.it-r{order:2}.it-dn{order:3;margin:0}
+.it-f div{height:60px}.it-f input{font-size:19px;padding:0 16px}.it-f button{min-width:80px;font-size:18px;margin:5px}
+.it-f label{font-size:15px;margin-bottom:8px}.it-w{gap:0 16px;margin-top:4px}.it-w ul{gap:0 16px}.it-w,.it-w a{font-size:16px}
+.yr{gap:12px}.era-h{font-size:clamp(19px,5.5vw,30px);}.era-h br{display:inline}.era-h small{display:block;font-size:14px;margin:0 0 5px}
+.sec-h .go{grid-column:1/-1;font-size:17px}
+.rail{gap:0 18px}.st .num{font-size:36px;margin-top:20px}.st strong{font-size:21px;margin-top:12px}
+.rail .st-all{flex-direction:column;justify-content:space-between;width:calc(100vw - 2*var(--pad));gap:16px}
+.st-go{gap:20px}.st-go .num{font-size:92px}.st-go .go{font-size:20px}.st-all ul{align-self:stretch;margin:0}.st-all li a{font-size:16px;min-height:44px;padding:8px 0}
+.y28-in{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:374px){.it-w,.it-w ul{gap:0 13px}.dial-b{gap:0 8px}.dial-b button{min-width:60px}}
+/* 키가 작은 화면: 무대에 앉은 사람들의 밝은 무릎이 연도 뒤에 오지 않게 */
+@media(max-height:780px){.b3 .shot{--h:60%;--f:56%}}
+/* 이야기 구간이 화면 한 장을 넘지 않게 */
+@media(max-height:780px){.stories{--sp:30px}.stories .sec-h{margin-bottom:20px}.rail{--cw:min(78vw,430px,40vh)}.st .num{font-size:34px;margin-top:16px}.st strong{margin-top:10px;font-size:21px}.st-s{font-size:15px;margin-top:5px}.st small{margin-top:6px}.rail-b{padding-top:14px}.st-all li a{padding:4px 0;min-height:44px}.st-go .num{font-size:110px}}
+/* 키가 작은 휴대폰 */
+@media(max-width:1000px) and (max-height:740px){
+.lay{padding-bottom:calc(var(--bar) + 10px)}.shot,.beat.b0 .shot,.beat.b2 .shot{--h:58%}.b3 .shot{--h:54%}
+.it-l>p{font-size:15px;line-height:1.55}.it{gap:10px;padding-bottom:16px}.it h1{font-size:min(12vw,56px)}
+}
+/* 키가 작은 휴대폰: 이야기 구간이 구간 표시 아래 한 장에 들어오게 사진을 낮추고 마지막 칸을 줄인다. 50주년 사진의 얼굴이 사진 이름에 가리지 않게 올린다 */
+@media(max-width:760px) and (max-height:740px){
+.beat.b7 .shot{--h:52%}.b7{--y:100%}
+.stories{--sp:24px;scroll-margin-top:calc(6px - var(--sp))}.stories .sec-h{padding-top:12px;margin-bottom:14px}.stories .sec-h h2{font-size:min(30px,7.2vw)}
+.rail{--cw:min(78vw,430px,44vh)}.st .ph{aspect-ratio:2/1!important}
+.rail .st-all{padding:14px 20px;gap:4px}.st-go{flex-direction:row;align-items:center}.st-go .num{font-size:64px;margin:0}.st-all ul{flex:none}
+}
+/* 가로로 눕힌 휴대폰(걷기를 끈 상태): 사진 위에 글을 두 칸으로 */
+@media(max-height:479px){
+/* 높이가 모자라 구간 표시는 맨 위에만 둔다 */
+html{scroll-padding-top:72px}.here,.clear .here{position:absolute;background:rgb(7 11 20/.72)}#intro,#walk{scroll-margin-top:-72px}
+.p-home .top::before{inset:0 0 -20px}
+.beat{min-height:max(100svh,350px)}.shot,.beat.b0 .shot,.beat.b2 .shot{--h:100%;top:0;height:100%}.b2{--y:8%}.b3{--y:62%}.b4{--y:80%}.b6{--y:76%}
+.beat::before{inset:0;background:linear-gradient(90deg,rgb(7 11 20/.8),rgb(7 11 20/.62));-webkit-mask:none;mask:none}
+.lay{--sayh:auto;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);padding-top:calc(var(--top) + 12px)}
+.yr .num{font-size:min(15vw,84px)}.copy{font-size:24px;min-height:0;margin-top:12px}.say{margin:0}
+.now li{font-size:15px}
+.rail{--cw:min(78vw,300px)}
+}
+@media(max-height:479px) and (min-width:560px){.it{grid-template-columns:4fr 6fr;padding-top:130px;padding-bottom:20px}.it h1{font-size:44px}.it h1 br{display:none}.it-l{display:block}}
+/* 400%까지 확대한 화면: 한 줄로 쌓는다. 연도 자와 구간 표시는 붙잡아 두지 않는다 */
+@media(max-height:479px) and (max-width:559px){
+.beat{min-height:0}.lay{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:40px}
+html:not(.walking) .ruler{position:relative}
+}

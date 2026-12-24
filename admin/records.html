@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[시안] 기록관 자료 | 순천향대학교 50주년 디지털 역사관 관리</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="rs" data-page="records" data-crumb='기록 / 기록관 자료'>
+<main id="m" tabindex="-1">
+<div class="head"><h1>기록관 자료</h1><p id="cnt"></p><div class="r"><a class="b" href="bulk.html">엑셀로 일괄 등록</a><a class="b" href="bulk.html?out=rec">목록 내보내기</a><a class="b p" href="item.html?new">새 자료 등록</a></div></div>
+<div class="now"><h2>지금 할 일</h2><p id="now"></p><div class="r" id="now-r"></div></div>
+<div class="tabs" role="tablist" aria-label="상태로 보기" id="tabs"></div>
+<div class="tools">
+<label class="sr" for="q">자료명으로 찾기</label><input type="search" id="q" placeholder="자료명, 자료번호, 소장처로 찾기">
+<label class="sr" for="ty">유형</label><select id="ty"><option value="">모든 유형</option></select>
+<label class="sr" for="de">연대</label><select id="de"><option value="">모든 연대</option></select>
+<label class="sr" for="vs">공개 수준</label><select id="vs"><option value="">모든 공개 수준</option><option value="open">공개</option><option value="limit">제한 공개</option><option value="closed">비공개</option></select>
+<label class="sr" for="mi">채울 것</label><select id="mi"><option value="">채울 것 상관없이</option><option value="back">돌려받은 자료</option><option value="block">승인 요청이 막히는 자료</option><option value="초상 동의서">초상 동의서가 없는 자료</option><option value="시기">시기가 빈 자료</option><option value="시리즈">시리즈가 빈 자료</option><option value="수집 경위">수집 경위가 확인 중인 자료</option><option value="소장처">소장처가 빈 자료</option><option value="설명">설명이 빈 자료</option></select>
+<span class="r dim" id="res" role="status"></span>
+<label class="sr" for="so">순서</label><select id="so"><option value="">번호 순서</option><option value="old">오래된 것부터</option><option value="new">최근 것부터</option><option value="name">이름순</option></select>
+</div>
+<div class="bulk" id="bulk" hidden><b id="bn"></b><span class="r"><button class="b s" type="button" data-b="wait">승인 요청 보내기</button><button class="b s" type="button" data-b="stop" data-for="approver chief">비공개로 바꾸기</button><button class="b s" type="button" id="bx">선택 풀기</button></span></div>
+<div class="face"><table class="recs"><thead><tr><th style="width:44px"><label class="sr" for="all">모두 고르기</label><input type="checkbox" id="all"></th><th style="width:84px">그림</th><th>자료번호와 자료명</th><th style="width:112px">시기</th><th style="width:72px">유형</th><th style="width:172px">소장처</th><th style="width:176px">채울 것</th><th style="width:104px">공개 수준</th><th style="width:104px">상태</th></tr></thead><tbody id="tb"></tbody></table><p class="empty" id="em" hidden>찾는 자료가 없습니다. 찾는 말이나 조건을 바꿔 보세요.</p></div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/records.js"></script>
+<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
+<div class="sch-draft" role="note">시연용 화면 · 예시 자료</div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+/* 이끈 사람들 상세 */
+.ttl{color:var(--soft);font-size:var(--t-h3);line-height:1.5}
+.page h1{font-weight:700;letter-spacing:-.045em;line-height:1.06}
+
+/* 큰 초상이 있는 분: 사진을 왼쪽 끝까지 채운다 */
+.has-pf{padding-top:0}
+.pf{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);position:relative}
+.pf-im{position:relative;min-height:100%}
+.pf-im .ph{position:sticky;top:0;height:min(100vh,68vw);background:none;animation:lit 1.4s ease-out backwards}
+/* 가장자리를 흐리는 mask는 사진에만 건다. 연결에 걸면 초점 테두리까지 지워진다 */
+.pf-im img{object-fit:cover;object-position:46% 20%;-webkit-mask:linear-gradient(90deg,#000 76%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 76%,transparent),linear-gradient(#000 80%,transparent);mask-composite:intersect}
+.pf-im .ph:focus-visible{outline:0}
+.pf-im .ph:focus-visible::after{content:"";position:absolute;z-index:1;inset:calc(var(--top) + 4px) 14px 14px;outline:3px solid var(--lamp);box-shadow:0 0 0 6px var(--bg),inset 0 0 0 3px var(--bg)}
+@keyframes lit{from{filter:brightness(.12)}}
+.pf-t{padding:calc(var(--top) + var(--s3)) var(--pad) var(--s5) clamp(20px,3.4vw,56px)}
+.pf-t .ttl{margin-top:clamp(28px,5vw,76px)}
+.pf-t h1{font-size:clamp(64px,10vw,164px);margin:.1em 0 .08em -.04em}
+.life{color:#b9cdf0}
+.life time{font-weight:700;font-size:clamp(22px,2.2vw,34px);line-height:1.3;letter-spacing:-.03em}
+.line{margin-top:var(--s3);font-size:clamp(20px,1.75vw,26px);line-height:1.6;max-width:24em}
+.bio{margin-top:var(--s5);border-top:1px solid var(--line);padding-top:var(--s3)}
+.bio ul{margin-top:var(--s2)}
+.bio li{display:grid;grid-template-columns:clamp(108px,11vw,168px) minmax(0,1fr);column-gap:14px;padding:9px 0;font-size:18px;line-height:1.65}
+.bio li span{grid-column:2}
+.bio time{color:#b9cdf0;font-size:17px;font-weight:700}
+.ps .bio{grid-column:2;margin-top:clamp(12px,1.6vw,24px)}
+
+/* 작은 사진만 있는 분: 사진은 원본에 가깝게 두고 이름과 연도로 채운다 */
+.ps{position:relative;overflow:hidden;padding:var(--s3) var(--pad) var(--s5);isolation:isolate}
+.ps-y{position:absolute;z-index:-1;right:var(--pad);top:calc(var(--s3) + .1em);font-size:min(15.5vw,250px);color:#1b2d54;letter-spacing:-.055em}
+.ps-in{display:grid;grid-template-columns:clamp(116px,15.5vw,224px) minmax(0,1fr);align-items:end;gap:clamp(20px,4vw,60px);margin-top:clamp(28px,5.5vw,84px)}
+.ps .face.lit>img:first-child{filter:brightness(.98)}
+.ps .face:not(.none)::after{background:radial-gradient(ellipse 66% 70% at 50% 44%,transparent 55%,rgb(9 16 32/.42) 100%)}
+.ps .face{animation:lamp 1s ease-out backwards}
+.ps h1{font-size:clamp(50px,10vw,152px);margin:.08em 0 .14em -.03em}
+.ps-w{color:#d5e2f8;font-size:clamp(22px,2.6vw,40px);line-height:1.2;font-weight:700}
+.ps-w time{font-weight:700;letter-spacing:-.03em}
+.ps-l{display:grid;grid-template-columns:repeat(2,max-content);gap:4px clamp(28px,4vw,60px);font-size:19px;line-height:1.6}
+.ps-l li{display:grid;grid-template-columns:8.4em auto;align-items:baseline}
+.ps-l li>span:first-child{color:var(--soft);font-size:17px}
+.ps-l time{font-size:20px}
+
+/* 재임 기간의 순천향 */
+.du{padding-block:var(--s5) 0}
+.du h2{margin-bottom:var(--s3)}
+.du{border-top:1px solid var(--line)}
+.tl{padding-top:44px;height:104px}
+.tl.two{padding-top:72px;height:132px}
+.tl>div{position:relative;height:26px;border-bottom:1px solid var(--line2)}
+.tl u{position:absolute;bottom:0;width:1px;height:8px;background:#53658a;text-decoration:none}
+.tl u.d{height:14px;background:var(--soft)}
+.tl s{position:absolute;top:34px;transform:translateX(-50%);font:700 13px/1 var(--num);color:var(--dim);text-decoration:none}
+.tl s:first-of-type{transform:none}
+.tl s:last-of-type{transform:translateX(-100%)}
+.tm{position:absolute;bottom:-1px;height:26px;background:rgb(111 163 245/.3);border-left:2px solid var(--lamp);font-weight:400;transform-origin:0 50%;animation:walk .9s cubic-bezier(.2,.7,.2,1) .15s backwards}
+.tm.on{background:linear-gradient(90deg,rgb(111 163 245/.3) 60%,rgb(111 163 245/.08))}
+@keyframes walk{from{clip-path:inset(-80px 100% 0 -200px)}to{clip-path:inset(-80px -200px 0 -200px)}}
+.tm span{position:absolute;left:-2px;bottom:32px;white-space:nowrap;font-size:14px;line-height:1.3;color:var(--soft)}
+.tm.end span{left:auto;right:0}
+.tm.up::before{content:"";position:absolute;left:-2px;bottom:26px;width:1px;height:28px;background:var(--line2)}
+.tm.up span{bottom:56px}
+.tl i{position:absolute;bottom:8px;width:6px;height:6px;margin-left:-3px;background:#e1ecfc;transition:transform .25s,box-shadow .25s}
+.tl i.on{transform:scale(2);box-shadow:0 0 14px 3px rgb(111 163 245/.8);z-index:2}
+.du-l{margin-top:var(--s3);border-top:1px solid var(--line)}
+.du-l a{display:grid;grid-template-columns:clamp(110px,15.5vw,224px) minmax(0,1fr);align-items:baseline;gap:0 clamp(20px,4vw,60px);padding:14px 0;border-bottom:1px solid var(--line);transition:border-color .25s}
+.du-l time{color:var(--lamp);font-size:17px}
+.du-l .go{display:block;min-height:0;font-size:clamp(18px,1.45vw,21px);line-height:1.55;font-weight:400}
+.du-l .go::after{display:inline-block;margin-left:.5em}
+.du-l a:is(:hover,:focus-visible){border-color:var(--lamp)}
+.du-m{margin-top:var(--s2)}
+
+/* 관련 기록. 책에서 옮긴 사진이 있어 한 장이 480px을 넘지 않는다 */
+.rc{padding-block:var(--s5) 0}
+.rc ul{display:grid;grid-template-columns:repeat(3,minmax(0,480px));gap:var(--s4) clamp(16px,2vw,28px);margin-top:var(--s3)}
+.rc .lit-card{display:block}
+.rc h3{margin-top:16px;font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.45;transition:color .25s}
+.rc a:hover h3{color:var(--lamp)}
+.rc p{color:var(--dim);font-size:15px;line-height:1.7}
+.rc.solo{display:grid;grid-template-columns:clamp(110px,15.5vw,224px) minmax(0,1fr);column-gap:clamp(20px,4vw,60px)}
+.rc.solo ul{grid-template-columns:minmax(0,880px);margin-top:0}
+
+/* 이전 인물, 다음 인물 */
+.nbs{display:grid;grid-template-columns:1fr 1fr;margin-top:var(--s6);margin-bottom:var(--s5)}
+.nb{display:flex;align-items:center;gap:clamp(14px,2vw,28px);padding:var(--s3) 0;border-top:1px solid var(--line2);transition:border-color .25s}
+.nb:is(:hover,:focus-visible){border-color:var(--lamp)}
+.nb .face{flex:none;width:clamp(76px,8vw,112px)}
+.nb .face.lit>img:first-child{filter:brightness(.8)}
+.nb:is(:hover,:focus-visible) .face.lit>img:first-child{filter:brightness(1.06)}
+.nb>span:last-child{display:grid;min-width:0}
+.nb small{color:var(--dim);font-size:15px}
+.nb strong{font-size:clamp(23px,2.5vw,36px);letter-spacing:-.03em;line-height:1.3}
+.nb em{font-style:normal;color:var(--soft);font-size:16px;line-height:1.5}
+.nx{flex-direction:row-reverse;text-align:right}
+.pv small::before{content:"← ";font-family:var(--num);color:var(--lamp)}
+.nx small::after{content:" →";font-family:var(--num);color:var(--lamp)}
+
+.pn-none ul{display:flex;flex-wrap:wrap;gap:0 32px;margin-top:var(--s4)}
+.pn-none .go{font-size:19px;min-height:48px}
+
+@media(max-width:900px){
+/* 사진을 머리글 아래에서 시작해 얼굴과 머리카락이 가리지 않게 한다 */
+.has-pf{padding-top:var(--top)}
+.pf{display:block}
+.pf-im .ph{position:relative;height:min(100vw,640px)}
+.pf-im .ph:focus-visible::after{inset:10px 10px 62px}
+.pf-im img{object-position:46% 0!important;-webkit-mask:linear-gradient(#000 50%,transparent 88%);mask:linear-gradient(#000 50%,transparent 88%)}
+.pf-t{padding:0 var(--pad) var(--s5);margin-top:-52px;position:relative}
+.pf-t .ttl{margin-top:4px}
+.ps-l{grid-template-columns:fit-content(100%)}
+.ps .bio{grid-column:1/-1}
+.rc ul{grid-template-columns:repeat(2,minmax(0,480px))}
+.rc.solo{display:block}
+.rc.solo ul{margin-top:var(--s3)}
+}
+@media(max-width:760px){
+.tl,.tl.two{padding-top:0;height:58px}
+.tm span,.tm.up::before,.tl s.mid{display:none}
+.du-l a{grid-template-columns:1fr;gap:2px;padding:13px 0}
+.nbs{margin-bottom:var(--s4)}
+}
+@media(max-width:600px){
+.ps-y{display:none}
+.ps-in{gap:18px}
+.ps-in:has(.ps-l){align-items:start}
+.ps-l{margin-top:4px}
+.ps-l li{display:block;padding:3px 0;line-height:1.45}
+.ps-l li>span{display:block}
+.ps-l li>span:first-child{font-size:15px}
+.ps-l time{font-size:18px}
+.nb{align-items:flex-start}
+.nb .face{width:64px}
+.nb em{font-size:15px}
+}
+/* 좁은 화면에서 재임 기간이 한 줄에 들도록 오른쪽 여백까지 쓴다 */
+@media(max-width:374px){.ps-l{margin-right:calc(var(--pad)*-1)}}
+@media(max-width:520px){.rc ul{grid-template-columns:1fr;gap:32px}}
+@media print{.ps-y{display:none}}
+/* 뒤에 선 분의 얼굴이 잘리지 않게 위쪽을 남긴다 */
+.rc img[src*="last_clinic"],.rc img[data-src*="last_clinic"]{object-position:50% 6%!important}

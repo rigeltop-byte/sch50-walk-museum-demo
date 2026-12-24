@@ -1,0 +1,176 @@
+/* 붙박이 줄이 머리글 바로 밑에 붙으므로 이 화면의 머리글은 아래로 번지지 않게 한다 */
+.top{z-index:32}
+html:not(.clear) .top::before{opacity:0}
+.top::after{inset:0;background:var(--bg)}
+
+/* 거슬러 올라가는 초점이 붙박이 줄(머리글과 필터, 좁은 화면은 머리글과 연도 띠) 밑에 가리지 않게. 90px는 base.css의 scroll-padding-top */
+.years :is(a,button),.next{scroll-margin-top:calc(var(--top) + 57px + 20px - 90px)}
+/* 붙박이 줄 안의 단추와 연도는 이미 보이는 자리라, 초점이 가도 화면을 밀지 않게 한다 */
+.flt button,.ax a{scroll-margin-top:-90px}
+
+/* ---------- 제목과 시대 고르기 ---------- */
+.hy-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 clamp(28px,5vw,88px);padding:20px var(--pad) 26px}
+.hy-top h1{font-size:var(--t-h1);letter-spacing:-.035em;line-height:1.1;padding-bottom:4px}
+.eras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line2)}
+.eras a{position:relative;display:grid;grid-template-columns:1fr auto;align-content:start;padding:6px 26px 0 0;color:var(--dim);transition:color .25s}
+.eras a>b{grid-column:1/-1;font-size:19px;line-height:1.4;letter-spacing:-.02em;color:var(--soft);transition:color .25s}
+.eras a>.yn{white-space:nowrap;font-size:15px;line-height:1.5;font-weight:700}
+.eras br{display:none}
+.eras small{font-size:13px;line-height:22px}.eras small i{font:500 13px/1 var(--num)}
+.bars{grid-column:1/-1;grid-row:3;display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:4px}
+.bars u{flex:1;max-width:14px;height:calc(var(--n,0)*2px + 2px);background:#3a4c74;text-decoration:none;transition:height .4s cubic-bezier(.2,.7,.2,1),background .25s}
+.eras a:hover,.eras a:hover>b,.eras [aria-current],.eras [aria-current]>b{color:var(--ink)}
+.eras a:hover u{background:#6d83b0}
+.eras [aria-current] u{background:var(--lamp)}
+.eras [aria-current]::after{content:"";position:absolute;inset:auto 26px -2px 0;height:3px;background:var(--lamp);box-shadow:0 0 18px 3px rgb(111 163 245/.5)}
+
+/* ---------- 시대 대표 사진 ---------- */
+.hero{position:relative;height:clamp(360px,52vh,600px);overflow:hidden}
+.hero-p{position:absolute!important;inset:0 32% 0 0;background:none!important;-webkit-mask:linear-gradient(90deg,#000 48%,transparent);mask:linear-gradient(90deg,#000 48%,transparent)}
+.hero-p img,.next-p img{position:absolute;inset:0;object-fit:cover}
+/* 사진과 덮개가 제 테두리를 가리므로, 초점 테두리는 사진 위에 따로 그린다. 밝은 사진에서도 보이게 안쪽에 어두운 선을 겹친다 */
+.hero-p:focus-visible,.next:focus-visible{outline-color:transparent}
+.hero:has(.hero-p:focus-visible)::before,.next:focus-visible::after{content:"";position:absolute;inset:0;z-index:1;border:3px solid var(--lamp);box-shadow:inset 0 0 0 2px var(--bg);pointer-events:none}
+.hero:has(.hero-p:focus-visible)::before{right:32%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 26%,rgb(7 11 20/.78) 50%);pointer-events:none}
+.hero-t{position:absolute;z-index:1;left:46%;right:var(--pad);bottom:clamp(20px,4vh,44px);pointer-events:none}
+.hero-t .num,.next .num{display:block;font-size:clamp(64px,8vw,148px);margin-left:-.04em;padding:.06em 0 .02em}
+.hero-t h2{font-size:var(--t-h2);letter-spacing:-.03em;margin-top:26px}
+.hero-t p{font-size:var(--t-read);color:var(--ink);margin-top:6px}
+/* 키보드로 연도나 시대를 골라 옮겨 온 제목 */
+:is(.hero-t,.yr) h2{width:fit-content}
+:is(.hero-t,.yr) h2:focus{outline:0}
+:is(.hero-t,.yr) h2:focus-visible{outline:2px solid var(--lamp);outline-offset:8px}
+.hero-t h2:focus-visible{outline-offset:4px}
+.hero.lamp .hero-p{animation:on .9s ease-out}.hero.lamp .hero-t{animation:lamp .7s ease-out}
+@keyframes on{from{opacity:.1;filter:brightness(.3)}}
+
+/* ---------- 주제 거르기 ---------- */
+.flt{position:sticky;top:var(--top);z-index:31;display:flex;gap:0 clamp(14px,1.9vw,30px);padding:4px var(--pad) 6px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.flt::-webkit-scrollbar{display:none}
+.flt button{flex:none;min-height:46px;font-size:16px;color:var(--soft);white-space:nowrap}
+.flt i{font:500 13px/1 var(--num);color:var(--dim);margin-left:2px}
+.flt .zero{color:#8292ad}
+.flt button:hover{color:var(--lamp)}
+.flt button:focus-visible{outline-offset:-3px}
+.flt [aria-pressed=true]{color:var(--ink);font-weight:700;background:linear-gradient(var(--lamp),var(--lamp)) 0 88%/100% 2px no-repeat}
+.flt [aria-pressed=true] i{color:var(--lamp)}
+
+/* ---------- 연도 축 ---------- */
+.hy-g{display:grid;grid-template-columns:clamp(104px,10vw,150px) minmax(0,1fr);gap:0 clamp(24px,3vw,48px);padding:0 var(--pad)}
+.ax{position:sticky;top:calc(var(--top) + 57px);align-self:start;margin-top:0;padding:24px 0;border-right:1px solid var(--line2)}
+.ax li>*{display:flex;align-items:center;gap:10px;height:clamp(26px,calc((100vh - 200px)/14),40px);font:700 15px/1 var(--num);color:var(--soft);transition:color .2s}
+.ax li span span{min-width:0}
+.ax u{height:2px;width:calc(var(--n)*clamp(1.4px,.18vw,2.6px));background:#4a5f8f;text-decoration:none;transition:background .2s}
+.ax a:hover{color:var(--lamp)}.ax a:hover u{background:var(--lamp)}
+.ax .no{color:#6d7c9b}
+.ax [aria-current]{color:var(--lamp);font-size:22px;letter-spacing:-.03em}
+.ax [aria-current] u{background:var(--lamp)}
+.ax q{quotes:none;position:absolute;right:-2px;top:0;width:3px;height:30px;margin-top:-15px;background:var(--lamp);box-shadow:0 0 18px 3px rgb(111 163 245/.65);transform:translateY(var(--at,0));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+
+/* ---------- 해와 사건 ---------- */
+.years{min-width:0;min-height:60vh;padding-bottom:var(--s5)}
+.yr{display:grid;grid-template-columns:clamp(172px,18.6vw,300px) minmax(0,1fr);padding:24px 0 26px;border-bottom:1px solid var(--line)}
+.yr:last-child{border-bottom:0}
+.yr-h{position:sticky;top:calc(var(--top) + 57px + 24px);align-self:start;padding-top:8px}
+.yr .num{display:block;font-size:clamp(54px,5.6vw,92px);line-height:.76;color:#6078a8;transition:color .35s}
+.yr.on .num{color:#e1ecfc}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:0 14px;padding:7px 0}
+.ev time{font-size:15px;line-height:28px;color:var(--dim)}
+.yr.on time{color:var(--lamp)}
+.ev-t{font-size:17px;line-height:28px;color:var(--soft);max-width:44em;transition:color .35s}
+.yr.on .ev-t{color:var(--ink)}
+.rel li{display:flex;align-items:baseline;gap:8px}
+.rel span{flex:none;font-size:14px;color:var(--dim)}
+.rel .go{min-height:28px;line-height:28px;font-size:16px}
+.ev:not(.mj) .rel{width:clamp(290px,20.5vw,320px)}
+.ev:not(.mj) .rel .go{display:inline;font-weight:400}.ev:not(.mj) .rel .go::after{content:"\a0→"}
+.ev:not(.mj) .rel .go:hover{text-decoration:underline;text-underline-offset:5px}
+/* 주요 사건. 지금 연도의 사진에 불이 켜진다 */
+.yr.on .lit>img:first-child{filter:brightness(.95)}
+.yr.on :is(.lit:hover,.lit:focus-visible)>img:first-child{filter:brightness(1.08)}
+.mj{padding:14px 0 20px}
+.mj h3{font-size:clamp(23px,2vw,30px);letter-spacing:-.025em;line-height:1.35}
+.mj-c{display:block;margin-top:8px;font-size:14px;line-height:1.5;color:var(--dim)}
+.mj:not(.has) .mj-b{grid-column:2/-1}
+.mj.has{grid-template-columns:62px minmax(0,46fr) minmax(0,54fr)}
+.mj.has .mj-b{padding-left:clamp(10px,1.2vw,18px)}
+.mj .mj-b>p{margin-top:8px;color:var(--soft);max-width:33em}
+.yr.on .mj-b>p{color:var(--ink)}
+.mj .rel{margin-top:12px}
+.ev+.mj,.mj+.ev{margin-top:6px}
+.none{padding:56px 0 var(--s5)}
+.none p+p{color:var(--soft);margin-top:8px}
+.none ul{display:flex;flex-wrap:wrap;gap:4px 34px;margin:14px 0 28px}
+.hy-g:has(.none){grid-template-columns:1fr}
+
+/* ---------- 시대의 끝 ---------- */
+.next{position:relative;display:block;height:clamp(420px,60vh,640px);overflow:hidden}
+.next-p{position:absolute!important;inset:0 0 0 32%;background:none!important;-webkit-mask:linear-gradient(270deg,#000 48%,transparent);mask:linear-gradient(270deg,#000 48%,transparent)}
+.next-t{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(24px,6vh,60px)}
+.next-t small{display:block;font-size:17px;color:var(--ink);margin-bottom:18px}
+.next-t>.go{font-size:var(--t-h2);letter-spacing:-.03em;line-height:1.24;margin-top:22px}
+.hy-more{display:flex;flex-wrap:wrap;gap:0 40px;padding-block:22px 40px}
+.up::after{content:"↑"}.up:hover::after{transform:translateY(-4px)}
+
+/* 사건과 관련 이야기를 나란히 놓기에 좁으면 관련 이야기를 다음 줄로 */
+@media(max-width:1180px){.ev:not(.mj) .rel{grid-column:2/-1;width:auto}}
+/* 낮은 화면(가로로 든 휴대폰): 연도 축이 안에서 따로 구른다 */
+@media(min-width:901px) and (max-height:560px){
+.ax{max-height:calc(100vh - var(--top) - 57px);max-height:calc(100dvh - var(--top) - 57px);overflow:hidden auto;scrollbar-width:none;padding:18px 0 44px;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+.ax::-webkit-scrollbar{display:none}
+.ax li>*{height:34px}
+.ax q{right:0}
+.ax a:focus-visible{outline-offset:-3px}
+}
+
+/* ---------- 좁은 화면: 연도 축이 위쪽 가로 띠가 된다 ---------- */
+@media(max-width:900px){
+.hy-top{display:block;padding:26px var(--pad) 20px}
+.hy-top h1{padding-bottom:14px}
+.eras{grid-template-columns:.78fr 1.12fr 1.12fr 1.12fr .78fr}
+.eras a{display:flex;flex-direction:column;padding:6px 6px 0 0}
+.eras a>b{display:block;font-size:clamp(14px,2.4vw,19px);line-height:1.35}
+.eras a>.yn{display:block;font-size:clamp(12px,1.9vw,15px);line-height:1.35;margin-top:3px;letter-spacing:-.01em}
+.eras small{display:none}.eras br{display:inline}
+.ev-t{text-wrap:balance}
+.eras [aria-current]::after{right:6px}
+.bars{height:42px;gap:1px;margin-top:auto}
+.hero{height:auto}.hero::after{display:none}
+.hero-p,.next-p{position:relative!important;inset:auto;height:66vw;-webkit-mask:linear-gradient(#000 46%,transparent 96%);mask:linear-gradient(#000 46%,transparent 96%)}
+.hero:has(.hero-p:focus-visible)::before{inset:0 0 auto;height:66vw}
+.hero-t{position:relative;left:auto;right:auto;bottom:auto;margin-top:-13vw;padding:0 var(--pad) 26px}
+.hero-t .num,.next .num{font-size:min(15vw,104px)}
+.hero-t h2{margin-top:18px}
+.flt{position:static;gap:0 20px;border-bottom:0;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent);padding-right:60px}
+.flt button{font-size:17px}
+.hy-g{display:block;padding:0}
+.ax{top:var(--top);z-index:31;padding:0;border-right:0;border-block:1px solid var(--line);background:var(--bg)}
+.ax ol{position:relative;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--pad) - 10px)}
+.ax ol::-webkit-scrollbar{display:none}
+.ax li{flex:none}
+.ax li>*{position:relative;height:50px;padding:0 10px;font-size:16px;justify-content:center}
+.ax u{position:absolute;bottom:0;left:50%;width:3px;height:calc(var(--n)*.6px + 1px);margin-left:-1.5px}
+.ax [aria-current]{font-size:20px;background:linear-gradient(var(--lamp),var(--lamp)) 0 100%/100% 3px no-repeat}
+.ax a:focus-visible{outline-offset:-4px}
+.ax q{display:none}
+.years{padding:0 var(--pad) var(--s4)}
+.yr{display:block;padding:26px 0 24px}
+.yr-h{position:static;padding:0 0 14px}
+.yr .num{font-size:clamp(56px,16vw,104px)}
+.ev{grid-template-columns:52px minmax(0,1fr);gap:0 8px;padding:8px 0}
+.ev:not(.mj) .rel{grid-column:2}
+/* 이름표와 제목은 늘 같은 줄에서 시작하고, 긴 제목은 제 자리 안에서 줄을 바꾼다 */
+.rel .go,.ev:not(.mj) .rel .go{display:block;min-height:44px;margin:0 -6px;padding:10px 6px;line-height:24px;font-size:17px;text-wrap:balance}
+.rel .go:focus-visible{outline-offset:-2px}
+.rel .go::after{content:"\a0→"}
+.mj.has{grid-template-columns:52px minmax(0,1fr)}
+.mj.has .mj-p{grid-column:1/-1;grid-row:1;margin-bottom:14px}
+.mj.has time,.mj time{line-height:32px}
+.mj.has .mj-b{padding-left:0}
+.next{height:auto}
+.next-t{position:relative;display:block;left:auto;right:auto;bottom:auto;margin-top:-19vw;padding:0 var(--pad) 10px}
+.next-t small{margin-bottom:12px}
+}
+@media(min-width:600px) and (max-width:900px){.mj.has{grid-template-columns:52px minmax(0,46fr) minmax(0,54fr)}.mj.has .mj-p{grid-column:2;margin:0 12px 0 0}.mj.has time{grid-row:1}}
+@media(max-width:374px){.rel li{gap:6px}.rel span{font-size:13px}}

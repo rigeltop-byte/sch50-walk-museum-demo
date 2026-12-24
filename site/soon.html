@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>[시안] 준비 중인 화면 | 순천향대학교 50주년 디지털 역사관</title>
+<meta name="description" content="준비 중인 화면과 먼저 볼 수 있는 화면을 안내합니다.">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="img/logo_emblem_white.webp">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/record-modal.css">
+<style>
+.sn{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:0 var(--s4);align-items:end;min-height:max(calc(100svh - 30px),640px);padding:calc(var(--top) + 24px) var(--pad) 0;overflow:hidden}
+.sn-t{align-self:center;padding-bottom:12vh}
+.sn-g{color:var(--lamp);font-weight:700}
+.sn h1{font-size:clamp(40px,5vw,78px);letter-spacing:-.04em;line-height:1.12;margin-top:12px}
+.sn-t>p:last-child{margin-top:22px;color:var(--soft);font-size:var(--t-read)}
+.dr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);align-self:end}
+.dr-h{grid-column:1/-1;color:var(--dim);font-size:15px;margin-bottom:-6px}
+.dr a{display:block;position:relative}
+.dr .ph{height:min(56vh,560px)}
+.dr .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgb(7 11 20/.82));transition:opacity .45s}
+.dr .lit>img:first-child{filter:brightness(.42)}
+.dr a:is(:hover,:focus-visible) .lit>img:first-child{filter:brightness(1)}
+.dr b{position:absolute;left:18px;right:14px;bottom:calc(var(--fl) + 16px);z-index:2;font-size:clamp(19px,1.75vw,26px);line-height:1.35;letter-spacing:-.02em}
+.dr b::after{content:"\00a0→";font-weight:400;color:var(--lamp)}
+/* 문 앞 바닥에 번지는 빛. 옆 문의 빛과 겹치지 않게 문 사이의 절반까지만 번진다 */
+.dr{--fl:13vh;--g:clamp(14px,2.2vw,34px)}
+.dr u{display:block;height:var(--fl);text-decoration:none;background:linear-gradient(rgb(111 163 245/.5),transparent 92%);clip-path:polygon(calc(var(--g)/2) 0,calc(100% - var(--g)/2) 0,100% 100%,0 100%);opacity:.34;transition:opacity .45s;margin-inline:calc(var(--g)/-2)}
+.dr a:is(:hover,:focus-visible) u{opacity:1}
+@media(max-width:900px){.sn{display:block;padding-bottom:48px;min-height:0}.sn-t{padding:32px 0 44px}}
+@media(max-width:760px){.dr{grid-template-columns:1fr;gap:14px;--fl:0px}.dr u{display:none}.dr .ph{height:150px}.dr .lit>img:first-child{filter:brightness(.66)}}
+</style>
+</head>
+<body>
+<main id="main" class="page" style="padding-top:0"><div class="sn">
+<div class="sn-t"><p class="sn-g"></p><h1>준비 중인 화면</h1><p>이 화면은 준비 중입니다. 다른 화면을 먼저 보실 수 있습니다.</p></div>
+<nav class="dr" aria-label="먼저 볼 수 있는 화면"><p class="dr-h">먼저 볼 수 있는 화면</p></nav>
+</div></main>
+<noscript><p class="wrap"><a href="home.html">첫 화면으로 돌아가기</a></p></noscript>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/record-modal.js"></script>
+<script>
+(function(){
+var T=U.to,A=['순천향기록관',T.archive(),'gate_1979'],S5=['50개 이야기','stories.html','village_1978'],H=['연혁','history.html','plan'],L=['순천향을 이끈 사람들','leaders.html','portrait_seo'];
+function st(n){var s=U.story(n);return [s.title,T.story(n),s.photo]}
+var M={
+founding:['순천향 50년','건학이념과 설립',[['설립자 서석조',T.leader('seo-seokjo'),'portrait_seo'],st(2),['1978년 연혁',T.year(1978),'ceremony_1978']]],
+edu:['순천향 50년','교육·연구·봉사',[st(26),S5,H]],
+shine:['순천향사람들','순천향을 빛낸 사람들',[L,S5,A]],
+life:['순천향사람들','학생생활',[st(6),['기록관 사진',T.archive('','사진'),'spring_2026'],['축하 메시지','home.html#message','night_2022']]],
+map:['캠퍼스 역사투어','캠퍼스 지도',[['개교 초 캠퍼스 조감도',T.record('plan'),'plan'],['아산캠퍼스 항공 전경',T.record('campus_2023'),'campus_2023'],['연혁','history.html','gate_1979']]],
+thennow:['캠퍼스 역사투어','과거와 현재',[['대학 정문',T.record('gate_1979'),'gate_1979'],['정문과 벚꽃 핀 캠퍼스',T.record('main_gate'),'main_gate'],st(5)]],
+greeting:['50주년 기념','인사말·축사',[['축하 메시지','home.html#message','night_2022'],L,H]],
+vision:['50주년 기념','기념사업과 비전',[st(45),['50년사 ebook','home.html#ebook','ceremony_1978'],['축하 메시지','home.html#message','night_2022']]],
+privacy:['','개인정보 처리방침',[['이용 안내','guide.html','library_front'],H,A]]
+};
+var m=U.own(M,U.param('m'))||['','준비 중인 화면',[S5,H,A]];
+U.$('.sn-g').textContent=m[0];U.$('h1').textContent=m[1];document.title=m[1]+' | 순천향대학교 50주년 디지털 역사관';
+U.$('.dr').insertAdjacentHTML('beforeend',m[2].map(function(d){return '<a class="lit-card" href="'+d[1]+'">'+U.photo(d[2],{lit:true,ratio:'auto',alt:'',sizes:'(max-width:760px) 100vw, 24vw',eager:true})+'<b>'+U.esc(d[0])+'</b><u aria-hidden="true"></u></a>'}).join(''));
+})();
+</script>
+<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
+<div class="sch-draft" role="note">제안용 시안 · 공식 사이트 아님</div>
+</body>
+</html>

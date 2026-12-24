@@ -1,0 +1,69 @@
+/* 순천향을 이끈 사람들. 사진은 원본(폭 150px 안팎)에 가까운 크기로 두고 대수 숫자와 이름으로 화면을 채운다 */
+.ld-head{padding-bottom:var(--s4)}
+.ld-tabs{border-bottom:1px solid var(--line);gap:0 36px}
+.ld-tabs button{min-height:56px;font-size:19px}
+.ld-tabs [aria-selected=true]{background-position:0 100%}
+
+.ld-list{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;column-gap:clamp(32px,4.4vw,72px)}
+.ld-list>li{container-type:inline-size;border-bottom:1px solid var(--line)}
+.ld{display:grid;grid-template-columns:clamp(112px,31cqw,192px) minmax(0,1fr);align-items:center;gap:clamp(20px,5.5cqw,38px);height:100%;padding:clamp(20px,2.4vw,34px) 0;position:relative}
+.ld::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--lamp);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.ld:is(:hover,:focus-visible)::after{transform:none}
+
+/* 밝은 배경과 어두운 배경이 섞인 사진을 가장자리부터 남색으로 눌러 한 벌로 맞춘다 */
+.ld .face.lit>img:first-child{filter:brightness(.86)}
+.ld:is(:hover,:focus-visible) .face.lit>img:first-child{filter:brightness(1.06)}
+.ld .face:not(.none)::after{background:radial-gradient(ellipse 62% 66% at 50% 44%,transparent 50%,rgb(9 16 32/.5) 100%),linear-gradient(transparent 74%,rgb(7 11 20/.42))}
+
+.ld-t{display:grid;gap:clamp(10px,2.4cqw,16px);min-width:0}
+.ld-no{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px clamp(10px,2.6cqw,18px);color:var(--soft);font-size:clamp(15px,2.8cqw,18px);line-height:1}
+.no{overflow-wrap:anywhere}
+.no b{font:700 clamp(44px,11cqw,72px)/.86 var(--num);letter-spacing:-.045em;margin:0 .07em 0 .05em;color:#b9cdf0;transition:color .45s}
+.no.first b{font:700 clamp(38px,9cqw,60px)/1 var(--ko);letter-spacing:-.05em;margin:0}
+.ld:is(:hover,:focus-visible) .no b{color:#fff}
+.ld strong{font-size:clamp(28px,6.6cqw,42px);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.ld-w{display:grid;gap:2px;color:var(--soft);font-size:17px;line-height:1.6}
+.ld-w time{font-size:17px}
+.ld-w em{display:inline-block;min-width:5.1em;font-style:normal;font-size:15px;color:var(--dim)}
+
+.ld-y{display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,2.4vw,34px);padding:clamp(20px,2.4vw,34px) 0}
+.ld-y h2{font-size:var(--t-h3);font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.ld-y p{display:flex;flex-wrap:wrap;align-items:center;line-height:1}
+.ld-y .num{font-size:17cqw}
+.ld-y .to{color:var(--lamp);margin:0 .03em}
+.ld-y .now{font-weight:700;font-size:13.4cqw;letter-spacing:-.06em;color:#e1ecfc}
+
+section[role=tabpanel]:not([hidden]) .ld{animation:lamp .6s ease-out backwards}
+.ld-list>li:nth-child(3) .ld{animation-delay:.07s}
+.ld-list>li:nth-child(4) .ld{animation-delay:.14s}
+.ld-list>li:nth-child(5) .ld{animation-delay:.21s}
+.ld-list>li:nth-child(n+6) .ld{animation-delay:.28s}
+#leaders{padding-bottom:var(--s6)}
+
+@media(max-width:900px){
+.ld-list{grid-template-columns:1fr;grid-auto-rows:auto}
+.ld-y{padding:28px 0}
+.ld-y .num{font-size:min(17cqw,108px)}
+.ld-y .now{font-size:min(13.4cqw,85px)}
+}
+@media(max-width:760px){
+.ld-tabs{gap:0;justify-content:space-between}
+.ld-tabs button{font-size:17px;gap:5px}
+}
+@media(max-width:480px){
+.ld{grid-template-columns:108px minmax(0,1fr)}
+.two .ld-no{gap:4px 7px;font-size:14px}
+.two .no b{font-size:38px;letter-spacing:-.06em}
+.two .no.first b{font-size:32px}
+.ld-w em{min-width:5em;margin-right:4px;font-size:14px}
+}
+@media(max-width:389px){.ld{grid-template-columns:96px minmax(0,1fr)}}
+@media(max-width:360px){
+.ld-tabs button{font-size:16px}
+.ld-w,.ld-w time{font-size:16px}
+.ld-w em{display:block}
+}
+@media print{
+.ld-list>li{break-inside:avoid}
+.no b,.ld-y .num,.ld-y .now{color:#111}
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[시안] 참여 | 순천향대학교 50주년 디지털 역사관 관리</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="rs" data-page="participation" data-crumb='방문자 / 참여'>
+<main id="m" tabindex="-1">
+<div class="head"><h1>참여</h1><p>방문자가 보낸 메시지와 자료, 정보</p></div>
+<div class="now"><h2>지금 할 일</h2><p id="now"></p></div>
+<div class="tabs" role="tablist" aria-label="참여 종류" id="tabs"><button type="button" role="tab" data-t="msg">축하 메시지<span id="c1"></span></button><button type="button" role="tab" data-t="give">사료 기증 신청<span id="c2"></span></button><button type="button" role="tab" data-t="info">정보 보태기<span id="c3"></span></button></div>
+<div id="msg"><div class="msgv"><div>
+ <div class="tools"><div class="chips" id="ms" role="group" aria-label="상태로 보기"></div><span class="r" data-for="approver chief"><button type="button" class="b s" id="allok">기다리는 메시지 모두 공개</button></span></div>
+ <div class="face"><table><thead><tr><th>메시지</th><th style="width:76px">보낸 사람</th><th style="width:96px">상태</th><th style="width:150px"><span class="sr">할 일</span></th></tr></thead><tbody id="mt"></tbody></table></div></div>
+ <div style="position:sticky;top:76px"><h2 class="side-h">메인에서 이렇게 보입니다</h2><div class="sky" id="sky" aria-hidden="true"></div><p class="dim sm" style="margin-top:10px">공개한 메시지마다 불빛 하나가 켜집니다. 숨기면 불빛이 꺼집니다.</p></div></div></div>
+<div id="give" hidden></div><div id="info" hidden></div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/participation.js"></script>
+<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
+<div class="sch-draft" role="note">시연용 화면 · 예시 자료</div>
+</body>
+</html>
