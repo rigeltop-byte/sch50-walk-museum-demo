@@ -138,7 +138,7 @@
 .cm-more i{margin-left:6px;font-weight:400;font-size:12px;color:var(--dim)}
 .cm-nm{margin-top:4px;font-size:15px;line-height:1.6}
 
-/* 건물 이야기(내레이션) 판. 건물 카드와 같은 자리, 같은 폭. 위에서 아래로 한 줄씩 늘어난다. 단추는 맨 위에 두어 글이 늘어도 움직이지 않는다 */
+/* 건물 이야기(내레이션) 판. 건물 카드와 같은 자리, 같은 폭. 글 자리를 먼저 잡아 두고 줄이 위에서 아래로 이어서 뜬다. 단추는 맨 위에 둔다 */
 .cm-narr{position:absolute;right:var(--pad);top:calc(var(--top) + 76px);width:min(var(--cc),calc(100vw - var(--pad)*2));max-height:calc(100% - var(--top) - var(--bar) - 150px);display:flex;flex-direction:column;overflow:hidden;background:rgb(12 20 36/.93);border:1px solid var(--line2);box-shadow:0 18px 60px rgb(3 5 10/.45)}
 .nh{flex:none;display:flex;align-items:center;padding:6px 14px 0 24px}
 .nc{flex:1;font:500 15px/1.4 var(--ko);color:var(--soft);white-space:nowrap}
@@ -152,10 +152,10 @@
 .nb h2{font-size:17px;font-weight:700;line-height:1.5;letter-spacing:-.01em;color:var(--lamp)}
 .nl p{margin-top:8px;font-size:17px;line-height:1.6;color:var(--ink);word-break:keep-all;text-wrap:balance;transition:color .5s}
 .nl .t{margin:2px 0 14px;font-size:clamp(23px,1.8vw,27px);font-weight:700;line-height:1.35;letter-spacing:-.03em;text-wrap:balance}
-.nl .past:not(.t){color:#93a1b9}
-.nl .wait{display:none}
-.nl .now{animation:cm-line .55s ease-out}
-@keyframes cm-line{from{opacity:0;transform:translateY(6px)}}
+/* 글 자리는 처음부터 잡아 두고 줄이 위에서 아래로 이어서 떠오른다. 앞 줄이 다 뜨기 전에 다음 줄이 시작해 끊기지 않는다 */
+.nl .wait{visibility:hidden}
+.nl :is(.now,.past){animation:cm-line .9s cubic-bezier(.22,.7,.2,1) both}
+@keyframes cm-line{from{opacity:0;transform:translateY(10px)}}
 .cm-narr.cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(rgb(12 20 36/0),rgb(12 20 36/.96));pointer-events:none}
 /* 이야기하는 동안에는 새 건물이 설 자리를 넓힌다: 사실 안내는 잠깐 보였다 사라지고(좁은 화면과 같게), 큰 연도 덩어리는 글이 있는 만큼만 자리를 차지한다 */
 :root:not(.cm-no3d) .cm-has-narr .cm-say:not(.show){display:none}
@@ -267,7 +267,7 @@
 .nb h2{font-size:15px}
 .nl{display:grid;min-height:3.1em}.nl p{grid-area:1/1;margin-top:2px;font-size:16px;line-height:1.55}
 .nl .t{font-size:18px;margin:2px 0 0}
-.nl .wait,.nl .past{display:block;visibility:hidden}
+.nl .wait,.nl .past{visibility:hidden}.nl .now{animation-duration:.55s}
 .cm-has-narr .cm-say{left:var(--pad);right:var(--pad);top:calc(var(--top) + 138px);max-width:none}
 /* 멈췄을 때와 움직임 줄이기에서는 글 전체를 연도 자 바로 위의 시트로 */
 .cm-narr.all{left:0;right:0;bottom:var(--bar);max-height:min(44%,340px);border-width:1px 0 0;background:#0e172a}

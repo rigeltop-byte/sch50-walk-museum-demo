@@ -110,7 +110,7 @@ function setYear(y,o){
 function setView(photo){st.want=!!photo;paint();if(V)V.sync({})}
 
 /* ══════════ 건물 이야기(내레이션) ══════════
-   재생하는 동안 새 건물이 들어선 해에 이르면 그 건물의 이야기가 오른쪽 판에 한 줄씩 뜬다. 자료는 campus-narration.js(window.SCH_CAMPUS_NARR), 열쇠는 건물 code
+   재생하는 동안 새 건물이 들어선 해에 이르면 그 건물의 이야기가 오른쪽 판에 위에서 아래로 이어서 뜬다(좁은 화면은 한 줄씩 바꿔 보인다). 자료는 campus-narration.js(window.SCH_CAMPUS_NARR), 열쇠는 건물 code
    - 그해 이야기가 끝나야 재생 시계가 다음 해로 간다(telling). 이야기의 시간은 타이머로 재고, 그동안 지도는 바뀔 때만 다시 그린다
    - 다음 이야기까지 사이의 빈 해는 1초가 안 되므로 판을 닫지 않고 앞 이야기를 남겨 둔다. 마지막 이야기의 다음 해에 닫는다
    - 멈춤: 지금 건물의 글을 모두 보인 채 남는다(hold). 다시 재생하면 다음 건물이나 다음 해부터 잇는다
@@ -119,17 +119,26 @@ var NARR=window.SCH_CAMPUS_NARR||{},narr=$('#cm-narr'),narrB=$('.nb',narr),narrS
 /* 한 해에 여러 동이면 들려주는 순서는 자료에 적힌 순서다. 「n년에 들어선 건물」 줄도 같은 순서로 적는다 */
 Object.keys(BY).forEach(function(y){BY[y].sort(function(a,b){return NK.indexOf(a.d.code)-NK.indexOf(b.d.code)||a.i-b.i})});
 var TOLD=Object.keys(BY).map(Number).filter(function(y){return tales(y).length}).sort(function(a,b){return a-b});   /* 이야기가 있는 해 */
-var nar={on:false,y:0,list:[],i:0,k:0,all:false,done:false,hold:false,mute:false,t:0,late:false,rate:1};   /* k: 지금 줄(0은 제목). rate: 시험용 빠르기 */
+var nar={on:false,y:0,list:[],i:0,k:0,all:false,done:false,hold:false,mute:false,t:0,late:false,rate:1,full:false};   /* k: 지금 줄(0은 제목). rate: 시험용 빠르기. full: 이 건물의 글 전체를 이미 읽어 주었다 */
 function tales(y){return (BY[y]||[]).filter(function(b){return Object.prototype.hasOwnProperty.call(NARR,b.d.code)})}
-/* 시간(초). 제목 뒤 1초(그해 첫 건물은 솟는 동안을 더해 1.6초), 한 줄은 글자 수에 맞춰 2~3.2초, 마지막 줄은 읽을 시간 뒤에 1.5초 쉰다 */
-function lineSec(t){return Math.max(2,Math.min(3.2,1.3+t.length*.05))}
+/* 시간(초). 넓은 화면은 글 자리를 먼저 잡아 두고 줄이 위에서 아래로 이어서 뜬다: 제목 뒤 0.9초(그해 첫 건물은 솟는 동안을 더해 1.5초)에 첫 줄,
+   다음 줄은 글자 수에 맞춰 0.55~1초 간격, 마지막 줄 뒤에는 남은 읽을 시간(글자당 0.065초에서 줄이 뜨는 데 쓴 시간을 뺀 값, 2.5~5초)만큼 머문다.
+   좁은 화면은 한 줄씩 바꿔 보이므로 줄마다 읽을 시간(2~3.2초)을 주고 마지막 줄 뒤에 1.5초 쉰다. 넓은 화면의 빠르기는 FLOW의 숫자만 고치면 된다 */
+var FLOW={head:.9,first:1.5,base:.45,per:.014,min:.55,max:1,read:.065,tailMin:2.5,tailMax:5},NARROW=matchMedia('(max-width:760px)');   /* campus.css의 좁은 화면 구간과 같은 값 */
+function oneLine(){return NARROW.matches}
+function lineSec(t){return oneLine()?Math.max(2,Math.min(3.2,1.3+t.length*.05)):Math.max(FLOW.min,Math.min(FLOW.max,FLOW.base+t.length*FLOW.per))}
+function tailSec(l){
+  if(oneLine())return lineSec(l[l.length-1])+1.5;
+  var n=0,run=0;l.forEach(function(t,i){n+=t.length;if(i<l.length-1)run+=lineSec(t)});
+  return Math.max(FLOW.tailMin,Math.min(FLOW.tailMax,n*FLOW.read-run));
+}
 function nowTold(){return nar.on&&nar.y===st.year?nar.list[nar.i]:null}
 function telling(){return nar.on&&!nar.hold&&!nar.done&&nar.y===st.year}
 function narLater(s){clearTimeout(nar.t);nar.t=setTimeout(narStep,s*1000/nar.rate)}
 function narStep(){
   if(document.hidden){nar.late=true;return}      /* 다른 탭을 보는 동안에는 기다린다 */
   var l=NARR[nar.list[nar.i].d.code].l;
-  if(nar.k<l.length){nar.k++;narMark();narrS.textContent=l[nar.k-1];narLater(lineSec(l[nar.k-1])+(nar.k===l.length?1.5:0))}
+  if(nar.k<l.length){nar.k++;narMark();if(!nar.full)narrS.textContent=l[nar.k-1];narLater(nar.k===l.length?tailSec(l):lineSec(l[nar.k-1]))}
   else if(nar.i+1<nar.list.length)narShow(nar.i+1);
   else narDone();
 }
@@ -142,7 +151,13 @@ function narMark(){
   var n=nar.list.length,end=nar.i===n-1,pv=$('[data-n="-1"]',narr),nx=$('[data-n="1"]',narr);
   pv.hidden=!CALM||n<2;nx.hidden=CALM&&n<2;pv.setAttribute('aria-disabled',String(!nar.i));nx.setAttribute('aria-disabled',String(end&&(CALM||nar.hold&&!nextTold())));
   narr.classList.toggle('all',nar.all);stage.classList.toggle('cm-narr-all',nar.all);
-  if(!nar.all)narrB.scrollTop=narrB.scrollHeight;narCut();if(V)V.rezone();
+  if(!nar.all)narFollow();narCut();if(V)V.rezone();
+}
+/* 글 자리는 처음부터 다 잡혀 있다. 지금 줄이 판 아래로 넘칠 때만 그만큼 부드럽게 내린다 */
+function narFollow(){
+  var p=$$('.nl p',narr)[nar.k];if(!nar.k||!p){narrB.scrollTop=0;return}
+  var d=p.getBoundingClientRect().bottom-narrB.getBoundingClientRect().bottom+20;
+  if(d>0)narrB.scrollTo({top:narrB.scrollTop+d,behavior:'smooth'});
 }
 function narCut(){var o=narrB.scrollHeight>narrB.clientHeight+4;if(o)narrB.tabIndex=0;else if(document.activeElement!==narrB)narrB.removeAttribute('tabindex');narr.classList.toggle('cut',o&&narrB.scrollTop+narrB.clientHeight<narrB.scrollHeight-6)}
 narrB.addEventListener('scroll',narCut);narrB.addEventListener('blur',function(){setTimeout(narCut)});   /* 초점이 있는 동안에는 짧은 글이어도 초점을 잃지 않게 둔다 */
@@ -155,8 +170,9 @@ function narShow(i){
   $('h2',narr).textContent=b.d.name;
   $('.nl',narr).innerHTML=[N.t].concat(N.l).map(function(t){return '<p>'+esc(t)+'</p>'}).join('');
   narr.hidden=false;narrB.scrollTop=0;narMark();
-  narrS.textContent=b.d.name+'. '+N.t+'.'+(nar.all?' '+N.l.join(' '):'');
-  if(!nar.all){if(V)V.glow(b);narLater(i?1:1.6)}
+  var one=oneLine();nar.full=nar.all||!one;
+  narrS.textContent=b.d.name+'. '+N.t+'.'+(nar.full?' '+N.l.join(' '):'');   /* 넓은 화면은 줄이 빨리 이어지므로 글 전체를 한 번에 읽어 준다 */
+  if(!nar.all){if(V)V.glow(b);narLater(one?(i?1:1.6):(i?FLOW.head:FLOW.first))}
 }
 /* 연도가 바뀔 때마다 setYear가 부른다. 재생 중이거나 움직임 줄이기이거나 멈춘 판에서 다음 해로 넘길 때(o.tell)만 판을 연다 */
 function narYear(y,o){
@@ -175,7 +191,7 @@ function narOff(){
 }
 function narHold(){
   var l=NARR[nar.list[nar.i].d.code].l,rest=l.slice(nar.k).join(' ');
-  clearTimeout(nar.t);nar.late=false;nar.hold=nar.all=true;narMark();if(rest)narrS.textContent=rest;
+  clearTimeout(nar.t);nar.late=false;nar.hold=nar.all=true;narMark();if(rest&&!nar.full)narrS.textContent=rest;
 }
 narr.addEventListener('click',function(e){
   var t=e.target.closest('[data-n],[data-nx]'),d,y;if(!t||t.getAttribute('aria-disabled')==='true')return;
