@@ -68,6 +68,13 @@
 .du-l .go::after{display:inline-block;margin-left:.5em}
 .du-l a:is(:hover,:focus-visible){border-color:var(--lamp)}
 .du-m{margin-top:var(--s2)}
+/* 재임마다 그해의 캠퍼스. 연혁 줄과 같은 세로줄에 맞춘다 */
+.du-c{margin-top:var(--s3);border-top:1px solid var(--line)}
+.du-c li{display:grid;grid-template-columns:clamp(110px,15.5vw,224px) minmax(0,1fr);align-items:baseline;gap:0 clamp(20px,4vw,60px);padding:4px 0;border-bottom:1px solid var(--line)}
+.du-c li>span{color:var(--soft);font-size:17px}
+.du-c p{display:flex;flex-wrap:wrap;gap:0 clamp(28px,4vw,60px)}
+.du-c .go{font-weight:400}
+.du-c time{color:var(--lamp)}
 
 /* 관련 기록. 책에서 옮긴 사진이 있어 한 장이 480px을 넘지 않는다 */
 .rc{padding-block:var(--s5) 0}
@@ -116,6 +123,7 @@
 .tl,.tl.two{padding-top:0;height:58px}
 .tm span,.tm.up::before,.tl s.mid{display:none}
 .du-l a{grid-template-columns:1fr;gap:2px;padding:13px 0}
+.du-c li{grid-template-columns:1fr;padding:12px 0 6px}
 .nbs{margin-bottom:var(--s4)}
 }
 @media(max-width:600px){

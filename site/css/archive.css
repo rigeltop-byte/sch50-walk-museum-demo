@@ -1,4 +1,4 @@
-/* 순천향기록관 검색 결과. 찾는 줄(.ar-line)과 작은 사진(.thumb .sheet)은 통합검색도 함께 쓴다 */
+/* 순천향기록관 검색 결과. 찾는 줄(.ar-line)과 작은 사진(.thumb .sheet)은 검색 화면(search.html)도 함께 쓴다 */
 
 /* ---------- 카드 ---------- */
 .rc{display:block}
@@ -95,6 +95,8 @@
 .ar-chips svg{width:11px;fill:none;stroke:currentColor;stroke-width:1.6}
 .ar-chips .ar-clear{min-height:44px;padding:0 10px;font-size:15px;color:var(--soft);text-decoration:underline;text-decoration-color:var(--lamp);text-underline-offset:5px}
 .ar-chips .ar-clear:hover{color:var(--lamp)}
+
+.ar-map{display:flex;flex-wrap:wrap;gap:0 28px;margin:-14px 0 14px}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px clamp(18px,2vw,32px)}
 .grid li,.rows tr{scroll-margin-top:calc(var(--top) + 20px)}

@@ -20,12 +20,12 @@ function heads(){
 const todo=r=>{const x=check(r),b=x.block.filter(i=>i.bad).length,w=x.warn;return (b?'<span class="miss stopx">'+A.IC.stop+'요청 막힘 '+b+'곳</span>':'')+(w.length?'<span class="dim sm">'+w.slice(0,2).map(i=>i[0]).join(', ')+(w.length>2?' 외 '+(w.length-2):'')+'</span>':b?'':'<span class="dim sm">없음</span>')};
 function list(){
  const q=$('#q').value.trim(),ty=$('#ty').value,de=$('#de').value,mi=$('#mi').value,vs=$('#vs').value,so=$('#so').value;
- let l=D.recs.filter(r=>(!tab||r.st===tab)&&(!q||(r.t+r.no+r.ho+r.so).includes(q))&&(!ty||r.ty===ty)&&(!de||dec(r)==de)&&(!vs||r.vs===vs)&&(!mi||has(r,mi)));
+ let l=D.recs.filter(r=>(!tab||r.st===tab)&&(!q||(r.t+r.no+r.ho+r.so+' '+(r.fn||'')+' '+A.words(r)).includes(q))&&(!ty||r.ty===ty)&&(!de||dec(r)==de)&&(!vs||r.vs===vs)&&(!mi||has(r,mi)));
  const k=r=>r.dt?r.dt.replace(/\D/g,'').slice(0,8).padEnd(8,'0'):'';
  if(so==='name')l.sort((a,b)=>a.t.localeCompare(b.t,'ko'));
  if(so==='old'||so==='new')l.sort((a,b)=>!k(a)?1:!k(b)?-1:(k(a)<k(b)?-1:k(a)>k(b)?1:0)*(so==='old'?1:-1));
  $('#res').textContent=l.length+'건';$('#em').hidden=!!l.length;
- $('#tb').innerHTML=l.map(r=>'<tr><td><input type="checkbox" data-id="'+r.id+'" aria-label="'+esc(r.t)+' 고르기"'+(sel.has(r.id)?' checked':'')+'></td><td><a href="item.html?id='+r.id+'" tabindex="-1" aria-hidden="true">'+thumb(r)+'</a></td><td><span class="dim sm rno">'+r.no+'</span><a class="n" href="item.html?id='+r.id+'">'+esc(r.t)+'</a></td><td'+(r.dt?'':' class="dim"')+'>'+esc(day(r))+'</td><td>'+r.ty+'</td><td'+(own(r)?'':' class="dim"')+'>'+esc(own(r)||'비어 있음')+'</td><td>'+todo(r)+'</td><td>'+vmark(r.vs)+'</td><td>'+mark(r.st)+(back(r.id)?'<br><span class="miss">돌려받음</span>':'')+'</td></tr>').join('');
+ $('#tb').innerHTML=l.map(r=>'<tr><td><input type="checkbox" data-id="'+r.id+'" aria-label="'+esc(r.t)+' 고르기"'+(sel.has(r.id)?' checked':'')+'></td><td><a href="item.html?id='+r.id+'" tabindex="-1" aria-hidden="true">'+thumb(r)+'</a></td><td><span class="dim sm rno">'+r.no+'</span><a class="n" href="item.html?id='+r.id+'">'+esc(r.t)+'</a></td><td'+(r.dt?'':' class="dim"')+'>'+esc(day(r))+'</td><td>'+r.ty+'</td><td'+(own(r)?'':' class="dim"')+'>'+esc(own(r)||'비어 있음')+'</td><td>'+todo(r)+'</td><td>'+vmark(r.vs)+'</td><td>'+mark(r.st)+(r.st!=='open'||!A.seen(r)&&r.vs==='open'?'<br><span class="dim sm">'+A.pubst(r.id).s+'</span>':'')+(back(r.id)?'<br><span class="miss">돌려받음</span>':'')+'</td></tr>').join('');
  bulk();
 }
 function bulk(){$('#bulk').hidden=!sel.size;$('#bn').textContent='자료 '+sel.size+'건을 골랐습니다';const v=$$('#tb input');$('#all').checked=v.length&&v.every(i=>i.checked)}

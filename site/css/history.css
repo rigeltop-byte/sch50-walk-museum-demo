@@ -75,6 +75,8 @@ html:not(.clear) .top::before{opacity:0}
 .yr-h{position:sticky;top:calc(var(--top) + 57px + 24px);align-self:start;padding-top:8px}
 .yr .num{display:block;font-size:clamp(54px,5.6vw,92px);line-height:.76;color:#6078a8;transition:color .35s}
 .yr.on .num{color:#e1ecfc}
+/* 숫자 밑의 연결. 사건이 하나뿐인 해가 길어지지 않게 위아래로 여백을 조금 당긴다 */
+.yr-c{margin:4px 0 -14px;font-size:15px;font-weight:400;color:var(--soft)}
 .ev{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:0 14px;padding:7px 0}
 .ev time{font-size:15px;line-height:28px;color:var(--dim)}
 .yr.on time{color:var(--lamp)}
@@ -156,7 +158,8 @@ html:not(.clear) .top::before{opacity:0}
 .ax q{display:none}
 .years{padding:0 var(--pad) var(--s4)}
 .yr{display:block;padding:26px 0 24px}
-.yr-h{position:static;padding:0 0 14px}
+.yr-h{display:flex;align-items:flex-end;justify-content:space-between;gap:0 12px;position:static;padding:0 0 14px}
+.yr-c{margin:0 0 -13px;font-size:16px}
 .yr .num{font-size:clamp(56px,16vw,104px)}
 .ev{grid-template-columns:52px minmax(0,1fr);gap:0 8px;padding:8px 0}
 .ev:not(.mj) .rel{grid-column:2}

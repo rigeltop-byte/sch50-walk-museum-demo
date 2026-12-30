@@ -17,21 +17,23 @@ U.to={
   record:function(id){return 'record.html?id='+id},
   year:function(y){return 'history.html#'+y},
   archive:function(q,type){var a=[];if(q)a.push('q='+enc(q));if(type)a.push('type='+enc(type));return 'archive.html'+(a.length?'?'+a.join('&'):'')},
-  search:function(q){return 'search.html'+(q?'?q='+enc(q):'')},   /* 통합검색 */
+  search:function(q){return 'search.html'+(q?'?q='+enc(q):'')},   /* 상단 「검색」과 메인 검색창. 이야기, 연혁, 인물, 장소, 자료를 함께 */
   rec:function(id){return 'archive.html?rec='+enc(id)},   /* 기록관 위에 자료 팝업을 연 채로 */
   perf:function(v){return 'archive.html?perf='+enc(v)},
   place:function(v){return 'archive.html?place='+enc(v)},
   who:function(v){return 'archive.html?who='+enc(v)},
-  org:function(y){return 'orgs.html#'+y}
+  org:function(y){return 'orgs.html#'+y},
+  /* 캠퍼스 지도: 숫자면 그해, 글자면 그 건물, 없으면 처음 */
+  campus:function(v){return 'campus.html'+(!v?'':/^\d{4}$/.test(v)?'#'+v:'?b='+enc(U.onCampus(v)||v))}
 };
 
 /* ---------- 머리글, 전체 메뉴, 검색 창, 꼬리글 ---------- */
 U.menu=[
  ['순천향 50년',[['건학이념과 설립','soon.html?m=founding'],['50개 이야기','stories.html'],['연혁','history.html'],['학과와 조직','orgs.html'],['교육·연구·봉사','soon.html?m=edu']]],
- ['순천향사람들',[['순천향을 이끈 사람들','leaders.html'],['순천향을 빛낸 사람들','soon.html?m=shine'],['학생생활','soon.html?m=life']]],
- ['캠퍼스 역사투어',[['캠퍼스 지도','soon.html?m=map'],['과거와 현재','soon.html?m=thennow']]],
- ['순천향기록관',[['통합검색','search.html'],['기록관 자료 전체','archive.html'],['사진',U.to.archive('','사진')],['영상·음성',U.to.archive('','영상·음성')],['간행물·문서',U.to.archive('','간행물,문서')],['사료 기증','home.html#give']]],
- ['50주년 기념',[['인사말·축사','soon.html?m=greeting'],['축하 메시지','home.html#message'],['기념사업과 비전','soon.html?m=vision'],['50년사 ebook','home.html#ebook']]]
+ ['순천향 사람들',[['순천향을 이끈 사람들','leaders.html'],['순천향을 빛낸 사람들','soon.html?m=shine'],['학생생활','soon.html?m=life']]],
+ ['캠퍼스 역사투어',[['캠퍼스의 시간','campus.html'],['과거와 현재','soon.html?m=thennow']]],
+ ['순천향 기록관',[['통합검색','archive.html'],['사진',U.to.archive('','사진')],['영상·음성',U.to.archive('','영상·음성')],['간행물·문서',U.to.archive('','간행물,문서')],['사료 기증','home.html#give']]],
+ ['50주년 기념',[['인사말·축사','soon.html?m=greeting'],['축하 메시지','home.html#message'],['기념사업과 비전','soon.html?m=vision'],['50년사 e-Book','home.html#ebook']]]
 ];
 /* 낭독용 알림 자리. 늘 놓여 있고 글만 바뀐다. 창이 열리면 창 밖은 읽히지 않으므로 창마다 하나씩 둔다 */
 function live(p){return $$('.live',p).filter(function(x){return x.parentNode===p})[0]||p.appendChild(el('<p class="vh live" role="status"></p>'))}
@@ -40,20 +42,23 @@ function frame(){
   var b=document.body,main=$('main'),here=location.pathname.split('/').pop()||'home.html',cur=b.dataset.menu||'';
   $$('.top,.foot,#menu,#search').forEach(function(x){x.remove()});
   function dec(u){try{return decodeURIComponent(u)}catch(e){return u}}
-  var at=dec(here+location.search),hit=U.menu.some(function(g){return g[1].some(function(m){return dec(m[1])===at})});   /* 메뉴에 없는 주소 값이면 그 화면의 줄로(search.html?q=…는 「통합검색」) */
+  var at=dec(here+location.search),hit=U.menu.some(function(g){return g[1].some(function(m){return dec(m[1])===at})});   /* 메뉴에 없는 주소 값이면 그 화면의 줄로(archive.html?perf=…는 「통합검색」) */
   function isCur(m){return cur?m[0]===cur:dec(m[1])===(hit?at:here)}
+  /* 하위 메뉴 한 줄. 머리글과 전체 메뉴가 같은 함수로 그린다 */
+  function subs(g){return g[1].map(function(m){return '<li><a href="'+m[1]+'"'+(/#give$/.test(m[1])?' data-open="give-d" aria-haspopup="dialog"':'')+(isCur(m)?' aria-current="page"':'')+'><span>'+m[0].replace('e-Book','<i>e-Book</i>')+'</span></a></li>'}).join('')}
   if(!$('.skip'))b.insertBefore(el('<a class="skip" href="#main">본문으로 건너뛰기</a>'),b.firstChild);
-  var top=el('<header class="top"><a class="brand" href="home.html"><span class="brand-l"><img src="img/logo_wordmark_blue.webp" width="1000" height="147" alt="순천향대학교"></span><span class="brand-t"><i>50주년</i> <i>디지털 역사관</i></span></a><div class="top-r"><button type="button" data-open="search" aria-haspopup="dialog">검색</button><button type="button" data-open="menu" aria-haspopup="dialog">메뉴</button></div></header>');
+  var top=el('<header class="top"><a class="brand" href="home.html"><span class="brand-l"><picture><source media="(min-width:1000px)" srcset="img/logo_sch_sky.svg" width="959" height="180"><img src="img/logo_wordmark_white.webp" width="1000" height="147" alt="순천향대학교"></picture></span><span class="brand-t"><i>50주년</i> <i>디지털 역사관</i></span></a><nav class="nav" aria-label="주 메뉴"><ul>'+U.menu.map(function(g,i){var c=g[1].some(isCur);return '<li'+(c?' class="cur"':'')+'><button type="button" class="nav-b" aria-expanded="false" aria-controls="nav-'+i+'"><span>'+g[0]+(c?'<i class="vh"> (지금 메뉴)</i>':'')+'</span></button><ul class="nav-p" id="nav-'+i+'">'+subs(g)+'</ul></li>'}).join('')+'</ul></nav><div class="top-r"><button type="button" data-open="search" aria-haspopup="dialog">검색</button><a class="top-e" href="home.html#ebook" aria-label="50년사 e-Book">e-Book</a><button type="button" class="top-m" data-open="menu" aria-haspopup="dialog">메뉴</button></div></header>');
   $$('.skip').pop().after(top);
-  var foot=el('<footer class="foot"><ul aria-label="이용 안내"><li><a href="guide.html#service">서비스 소개</a></li><li><a href="guide.html#terms">이용 조건</a></li><li><a href="guide.html#copyright">저작권</a></li><li><a href="guide.html#contact">문의</a></li><li><a href="guide.html#help">도움말·FAQ</a></li><li><a href="soon.html?m=privacy"><b>개인정보 처리방침</b></a></li></ul><address>순천향대학교, 충남 아산시 순천향로 22</address></footer>');
+  var foot=el('<footer class="foot"><ul aria-label="이용 안내"><li><a href="guide.html#service">서비스 소개</a></li><li><a href="guide.html#terms">이용 조건</a></li><li><a href="guide.html#copyright">저작권</a></li><li><a href="guide.html#contact">문의</a></li><li><a href="guide.html#help">도움말·FAQ</a></li><li><a href="soon.html?m=privacy"><b>개인정보 처리방침</b></a></li></ul><address>제안용 시안입니다. 순천향대학교 공식 사이트가 아닙니다.</address></footer>');
   main?main.after(foot):b.appendChild(foot);
-  b.appendChild(el('<dialog class="menu" id="menu" aria-label="전체 메뉴"><div class="dlg-bar"><button type="button" data-close>닫기</button></div><nav aria-label="전체 메뉴"><ul class="menu-list">'+U.menu.map(function(g){return '<li><h2 class="menu-top">'+g[0]+'</h2><ul>'+g[1].map(function(m){return '<li><a href="'+m[1]+'"'+(isCur(m)?' aria-current="page"':'')+'>'+m[0]+'</a></li>'}).join('')+'</ul></li>'}).join('')+'</ul></nav></dialog>'));
-  b.appendChild(el('<dialog class="search" id="search" aria-label="통합검색"><div class="dlg-bar"><button type="button" data-close>닫기</button></div><form class="search-f" role="search" action="search.html"><label for="q">이야기, 연혁, 인물, 기록관 자료에서 찾기</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 도서관"><p class="search-n" role="status"></p><p class="search-go"><button type="submit" class="btn">찾기</button></p></form><div class="search-w"><p>이런 낱말로 찾아보세요</p><ul>'+['입학식','도서관','서석조','순천향병원','정문'].map(function(w){return '<li><a href="'+U.to.search(w)+'">'+w+'</a></li>'}).join('')+'</ul></div></dialog>'));
+  b.appendChild(el('<dialog class="menu" id="menu" aria-label="전체 메뉴"><div class="dlg-bar"><button type="button" data-close>닫기</button></div><nav aria-label="전체 메뉴"><ul class="menu-list">'+U.menu.map(function(g){return '<li><h2 class="menu-top">'+g[0]+'</h2><ul>'+subs(g)+'</ul></li>'}).join('')+'</ul></nav></dialog>'));
+  b.appendChild(el('<dialog class="search" id="search" aria-label="검색"><div class="dlg-bar"><button type="button" data-close>닫기</button></div><form class="search-f" role="search" action="search.html"><label for="q">이야기, 연혁, 인물, 장소, 기록관 자료에서 찾기</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 도서관"><p class="search-n" role="status"></p><p class="search-go"><button type="submit" class="btn">찾기</button></p></form><div class="search-w"><p>이런 낱말로 찾아보세요</p><ul>'+['입학식','도서관','서석조','순천향병원','정문'].map(function(w){return '<li><a href="'+U.to.search(w)+'">'+w+'</a></li>'}).join('')+'</ul></div></dialog>'));
+  b.appendChild(el('<dialog class="gv" id="give-d" aria-labelledby="give-h"><div class="dlg-bar"><button type="button" data-close>닫기</button></div><h2 id="give-h">어떤 자료를 가지고 계신가요?</h2><form novalidate><fieldset><legend>자료 종류</legend>'+['사진','문서와 간행물','영상과 음성','물건'].map(function(k,i){return '<label><input type="radio" name="k" value="'+k+'"'+(i?'':' checked')+'>'+k+'</label>'}).join('')+'</fieldset><p><label for="g-y">대략 몇 년 자료인가요?</label><select id="g-y"></select></p><p><label for="g-p">떠오르는 장소가 있나요?</label><select id="g-p"></select></p><p><label for="g-t">어떤 자료인지 한 줄로 적어 주세요 (필수)</label><input id="g-t" maxlength="60" required autocomplete="off" aria-describedby="g-e"><span class="err" id="g-e" role="alert"></span></p><button type="submit" class="send">기증 신청하기</button><p class="gv-o" role="status"></p></form></dialog>'));
   b.appendChild(el('<p class="toast" aria-hidden="true" popover="manual"></p>'));live(b);
 }
 
 /* 창 열고 닫기: 누르는 것에 data-open="창 id", 닫는 단추에 data-close. 창 바깥을 누르면 닫히고, 창 안쪽 여백은 닫지 않는다 */
-U.open=function(id){var d=document.getElementById(id);if(!d||d.open)return;$$('dialog[open]').forEach(function(o){o.close()});live(d);d.showModal();root.style.overflow='hidden';return d};
+U.open=function(id){var d=document.getElementById(id);if(!d||d.open)return;if(U.navShut)U.navShut();$$('dialog[open]').forEach(function(o){o.close()});live(d);d.showModal();root.style.overflow='hidden';return d};
 document.addEventListener('close',function(){if(!$('dialog[open]'))root.style.overflow=''},true);
 function outside(d,e){var r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
 var downOut=false;   /* 창 안에서 끌다가 바깥에서 놓은 것은 누른 것으로 치지 않는다 */
@@ -62,12 +67,29 @@ document.addEventListener('click',function(e){
   var t=e.target,d=t.closest('dialog');
   if(d&&(t.closest('[data-close]')||t===d&&downOut&&outside(d,e))){d.close();return}
   var o=t.closest('[data-open]');
-  if(o){U.open(o.dataset.open);if(o.dataset.open==='search'){$('#q').focus();$('#q').select();tell()}return}
+  if(o){if(o.href){if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault()}   /* 연결이기도 한 것(메뉴의 「사료 기증」)은 새 창으로 여는 누름만 그대로 둔다 */
+    U.open(o.dataset.open);if(o.dataset.open==='search'){$('#q').focus();$('#q').select();tell()}return}
   var s=t.closest('[data-share]');if(s){U.share();return}
   var a=t.closest('dialog a[href]');if(a&&a.target!=='_blank')a.closest('dialog').close();
 });
-/* 머리글 검색 창: 적는 동안 종류별 건수를 알린다 */
-function tell(){var k=$('#q').value.trim(),f=k&&U.searchAll(k);$('.search-n').textContent=!k?'이야기, 연혁, 인물, 기록관 자료를 함께 찾습니다.':f.total?'‘'+k+'’ '+[['이야기',f.stories,'편'],['연혁',f.events,'건'],['인물',f.people,'명'],['자료',f.records,'건']].filter(function(x){return x[1].length}).map(function(x){return x[0]+' '+x[1].length+x[2]}).join(', '):'‘'+k+'’에 맞는 내용이 없습니다. 다른 낱말을 넣어 보세요.'}
+/* 머리글 검색 창: 적는 동안 종류별 건수를 알린다. 장소는 건물 한 줄까지 싣는 검색 화면(search.html)에서만 다 셀 수 있으므로 여기서는 건수를 적지 않는다 */
+function tell(){var k=$('#q').value.trim(),f=k&&U.searchAll(k),l=k?[['이야기',f.stories,'편'],['연혁',f.events,'건'],['인물',f.people,'명'],['자료',f.records,'건']].filter(function(x){return x[1].length}):[];
+  $('.search-n').textContent=!k?'이야기, 연혁, 인물, 장소, 기록관 자료를 함께 찾습니다.':l.length?'‘'+k+'’ '+l.map(function(x){return x[0]+' '+x[1].length+x[2]}).join(', '):f.places.length?'‘'+k+'’에 맞는 장소가 있습니다.':'‘'+k+'’에 맞는 이야기, 연혁, 인물, 자료가 없습니다. 장소는 「찾기」를 눌러 확인해 주세요.'}
+
+/* 빈칸 알림: 입력칸에 이어 두고, 적기 시작하면 거둔다 */
+U.need=function(i,o,m){function off(){o.textContent='';i.removeAttribute('aria-invalid')}i.addEventListener('input',function(){if(i.value.trim())off()});
+  return {off:off,ok:function(){if(i.value.trim()){off();return true}o.textContent=m;i.setAttribute('aria-invalid','true');i.focus();return false}}};
+/* 사료 기증 신청 창. 어느 화면에서든 data-open="give-d"로 연다. 주소 끝이 #give이면 연 채로 시작한다. 접수 문구만 보이고 어디로도 보내지 않는다 */
+function give(){
+  var d=$('#give-d'),f=$('form',d),o=$('.gv-o',d),y=$('#g-y'),p=$('#g-p'),t=$('#g-t'),n=U.need(t,$('#g-e'),'어떤 자료인지 적어 주세요.'),no='<option>잘 모르겠습니다</option>';
+  y.innerHTML=no+S.eras.map(function(e,i){return '<option>'+(i===0?e[2]+'년까지':i===4?e[1]+'년부터':e[1]+'년에서 '+e[2]+'년 사이')+'</option>'}).join('');
+  p.innerHTML=no+S.buildings.map(function(b){return b[0]}).sort(function(a,b){return a.localeCompare(b,'ko')}).map(function(b){return '<option>'+U.esc(b)+'</option>'}).join('');
+  f.addEventListener('submit',function(e){e.preventDefault();var v=t.value.trim();o.textContent='';if(!n.ok())return;
+    o.textContent='기증 신청을 받았습니다. '+[$('input[name=k]:checked',f).value,y.selectedIndex?y.value:'',p.selectedIndex?p.value:'','“'+v+'”'].filter(Boolean).join(', ')});
+  d.addEventListener('close',function(){f.reset();o.textContent='';n.off();if(location.hash==='#give')try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}});
+  function hash(){if(location.hash==='#give')U.open('give-d')}
+  addEventListener('hashchange',hash);hash();
+}
 
 /* 알림, 복사, 공유 */
 var tt;
@@ -80,6 +102,13 @@ U.copy=function(text,msg){
 U.share=function(url){if(location.protocol==='file:')U.toast('웹에 올린 뒤 주소를 복사할 수 있습니다.');else U.copy(url||location.href,'주소를 복사했습니다.')};
 
 /* ---------- 자료 찾기 ---------- */
+/* 자료의 장소(places)와 인물·조직(who)에 지금 쓰는 이름. 예전 주소에 든 옛 표기를 S.alias로 바꿔 준다. 바꿀 것이 없으면 그대로 */
+U.nameIn=function(k,v){
+  function used(n){return S.records.some(function(r){return r[k].indexOf(n)>-1})}
+  if(used(v))return v;
+  var g=S.alias.filter(function(g){return g.map(U.norm).indexOf(U.norm(v))>-1})[0];
+  return g&&g.filter(used)[0]||v;
+};
 U.by={};S.events.forEach(function(e){var y=+e[1].slice(0,4);(U.by[y]=U.by[y]||[]).push(e)});
 U.md=function(d){return d.split('.').slice(1).join('.')};
 U.eraOf=function(y){for(var i=S.eras.length-1;i>0;i--)if(+y>=S.eras[i][1])return i;return 0};
@@ -113,6 +142,24 @@ function has(l,v){return !v||!v.length||[].concat(v).some(function(x){return l.i
    띄어쓰기, 대소문자, 따옴표와 점을 가리지 않는다. 낱말을 띄어 쓰면 모두 들어 있는 것만 나온다.
    S.alias에서 한 묶음인 이름은 어느 이름으로 찾아도 함께 나온다(적은 그대로 맞은 것이 앞에 온다) */
 var norm=U.norm=function(s){s=String(s==null?'':s);if(s.normalize)s=s.normalize('NFC');return s.toLowerCase().replace(/[\s‘’“”'"「」『』《》〈〉()\[\]·,.…~\-\/:&]+/g,'')};
+/* 지도에 있는 건물인지. 있으면 SCH.buildings에 적힌 이름을, 없으면 빈 글자를 준다. 띄어쓰기와 '2관'·'2'의 차이, S.alias의 다른 이름까지만 같은 곳으로 본다 */
+U.onCampus=function(name){
+  function key(s){return norm(s).replace(/(\d)관$/,'$1')}
+  var k=key(name),l=[k];if(!k)return '';
+  S.alias.forEach(function(g){g=g.map(key);if(g.indexOf(k)>-1)l=l.concat(g)});
+  var b=S.buildings.filter(function(b){return l.indexOf(key(b[0]))>-1})[0];return b?b[0]:'';
+};
+/* 캠퍼스 화면이 보여 주는 해의 범위. campus.js의 MIN, MAX와 같다 */
+U.campusFrom=1978;U.campusTo=2026;
+U.campusYear=function(y){return +y>=U.campusFrom&&+y<=U.campusTo};
+/* 건물마다 글에서 찾을 이름: SCH.buildings의 이름과 S.alias의 다른 이름 */
+function plain(s){return String(s==null?'':s).normalize('NFC').replace(/[\u2018\u2019]/g,"'")}
+var SPOTS=S.buildings.map(function(b){var l=[b[0]],k=norm(b[0]);S.alias.forEach(function(g){if(g.map(norm).indexOf(k)>-1)g.forEach(function(n){if(l.indexOf(n)<0)l.push(n)})});return {name:b[0],year:b[1],names:l,plain:l.map(plain)}});
+/* 글(사건이나 이야기의 제목)에 이름이 온전히 든 건물. SCH.buildings의 이름을 배열로 준다. campus.js의 eventsOf와 같은 판정에, 앞뒤가 다른 낱말로 이어지는 것을 빼는 조건을 더했다('국립중앙도서관', '도서관장'처럼).
+   조직이나 사업 이름(SCH미디어랩스, English Village, ROTC)은 건물 이름이 아니므로 잡지 않는다. 짐작해서 잇지 않으려면 이 함수만 쓴다 */
+var JOSA=/^(?:에서|으로|까지|부터|처럼|이나|[은는이가을를의에와과도로만])*(?![0-9A-Za-z가-힣])/;
+function named(t,n){for(var i=t.indexOf(n);i>-1;i=t.indexOf(n,i+1))if(!/[0-9A-Za-z가-힣]/.test(t[i-1]||'')&&JOSA.test(t.slice(i+n.length)))return true;return false}
+U.campusIn=function(){var l=[].map.call(arguments,plain);return SPOTS.filter(function(b){return b.plain.some(function(n){return l.some(function(t){return named(t,n)})})}).map(function(b){return b.name})};
 var ALIAS=S.alias.map(function(g){return g.map(norm)}),NAMES=Object.keys(S.people).map(function(k){return S.people[k].name});
 function forms(k){
   var o=[];ALIAS.forEach(function(g){if(g.indexOf(k)>-1)g.forEach(function(x){if(x!==k&&o.indexOf(x)<0)o.push(x)})});
@@ -140,6 +187,9 @@ function find(l,q){
 function days(d){var p=d.split('.'),y=p[0]+'년';return [d,y+(p[1]?+p[1]+'월':'')+(p[2]?+p[2]+'일':''),p[1]?+p[1]+'월'+(p[2]?+p[2]+'일':''):'',tens(+p[0])]}
 function tens(y){return y?Math.floor(y/10)*10+'년대':''}
 function names(l){return l.map(function(id){return S.people[id]?S.people[id].name:''})}
+/* 건물 한 줄: campus-story.js(window.SCH_CAMPUS_STORY)의 one. 그 파일의 열쇠가 건물 번호라 이름을 여기서 맞춘다. 파일을 싣지 않은 화면에서는 이름만으로 찾는다 */
+var CODE={A01:'인간사랑관',A02:'향설도서관',HQ:'대학본관',C03:'공학관',C05:'향설생활관1',C06:'유니토피아관',C07:'산학협력관',C08:'지역혁신관',C09:'BRIX관',C10:'학예관',C11:'멀티미디어관',C12:'앙뜨레프레너관',C13:'향설생활관3',C14:'글로벌빌리지',C15:'향설생활관2',B16:'학성사3',B17:'학성사2',B18:'학성사1',B19:'SCH미디어랩스관',B20:'의료과학관',B21:'한마루관',B22:'교육과학관',B23:'글로벌교육관',B24:'I’Design관',B25:'학생회관',B26:'자연과학관',B27:'체육관(실내)',B28:'학군단',B29:'운동부 생활관',X01:'대운동장 본부석'};
+function oneOf(name){var T=window.SCH_CAMPUS_STORY||{},s=T[Object.keys(CODE).filter(function(c){return CODE[c]===name})[0]];return s&&s.one||''}
 var docs;
 function index(){return docs||(docs={
   stories:U.stories().map(function(s){var b=S.storyBody[s.no],t=[];
@@ -147,10 +197,11 @@ function index(){return docs||(docs={
     return doc(s,s.title,[s.line,s.when,s.year+'년',tens(s.year),U.era(s.era).name,s.cap?s.cap.title:''].concat(names(s.people),t,s.events.map(function(id){var e=evBy[id];return e.title+' '+e.desc})))}),
   events:evs.map(function(e){return doc(e,e.title,[e.text,e.desc,e.cat,U.era(e.era).name].concat(days(e.date),names(e.people)))}),
   people:S.peopleOrder.map(function(id){var p=S.people[id];return doc(p,p.name,[p.title,p.line].concat(p.terms.map(function(t){return t.no+t.role}),(p.bio||[]).map(function(b){return b[1]})))}),
-  records:S.records.map(function(r){var y=/^\d{4}/.exec(r.date);return doc(r,r.title,[r.when,y&&!/개교|개원/.test(r.when)?y[0]+'년':'',r.decade?r.decade+'년대':'',r.type,r.kind,r.place,r.desc].concat(r.places,r.terms,r.perf,r.who,r.tags,r.card||[],r.lines||[]),[r.holder,r.source,r.creator])})
+  places:SPOTS.map(function(b){var one=oneOf(b.name);return doc({name:b.name,year:b.year,names:b.names,one:one},b.name,b.names.slice(1).concat(one))}),
+  records:S.records.map(function(r){var y=/^\d{4}/.exec(r.date);return doc(r,r.title,[r.when,y&&!/개교|개원/.test(r.when)?y[0]+'년':'',r.decade?r.decade+'년대':'',r.type,r.kind,r.place,r.desc].concat(r.places,r.terms,r.perf,r.who,r.tags,r.card||[],r.lines||[]),[r.holder,r.source,r.creator,r.license])})
 })}
-/* 통합검색. {q, stories, events, people, records, total}. 자료는 기록관 검색(U.records)과 늘 같은 건수. 빈 낱말이면 모두 0건 */
-U.searchAll=function(q){q=String(q||'').trim();var x=index(),o={q:q,total:0};['stories','events','people','records'].forEach(function(k){o[k]=norm(q)?find(x[k],q):[];o.total+=o[k].length});return o};
+/* 함께 찾기. {q, stories, events, people, places, records, total}. 자료는 기록관 검색(U.records)과 늘 같은 건수. 빈 낱말이면 모두 0건 */
+U.searchAll=function(q){q=String(q||'').trim();var x=index(),o={q:q,total:0};['stories','events','people','places','records'].forEach(function(k){o[k]=norm(q)?find(x[k],q):[];o.total+=o[k].length});return o};
 /* 기록관 자료 찾기: {q,type,decade,place,topic,perf,who}. 값은 하나 또는 배열 */
 U.records=function(o){o=o||{};
   return find(index().records,o.q).filter(function(r){return has([r.type],o.type)&&has([U.decade(r)],o.decade)&&has(r.places,o.place)&&has(r.terms,o.topic)&&has(r.perf,o.perf)&&has(r.who,o.who)});
@@ -158,7 +209,6 @@ U.records=function(o){o=o||{};
 
 /* ---------- 자료 한 건에서 이어지는 곳 ----------
    이야기·연혁·인물이 이미 쓰고 있는 사진과 자료 값(who, places)에서 셈하고, 모자란 것만 자료의 stories, events로 더한다 */
-var ORG={'순천향의과대학':'순천향의과대학','순천향병원':'순천향병원','부천병원':'순천향대학교 부천병원','천안 새병원':'순천향대학교 천안 새병원'};   /* 자료의 이름 → 「학과와 조직」의 이름 */
 function recOf(k){var p=own(S.pics,k);return p&&p.rec||k}
 function usedIn(no,id){var b=S.storyBody[no];return !!b&&(recOf(b.hero)===id||b.sections.some(function(x){return x.blocks.some(function(k){return k.rec===id||k.photo&&recOf(k.photo)===id||(k.items||[]).some(function(m){return recOf(m.photo)===id})})}))}
 U.related=function(id){
@@ -167,15 +217,26 @@ U.related=function(id){
   o.events=evs.filter(function(e){return e.photo&&recOf(e.photo)===id||r.events.indexOf(e.id)>-1});
   o.people=S.peopleOrder.map(U.person).filter(function(p){return r.who.indexOf(p.name)>-1||p.records.indexOf(id)>-1||p.portrait===id});
   /* 조직은 「학과와 조직」에 있으면 그해 줄로, 없으면 같은 이름의 다른 자료로. 갈 곳이 없으면 뺀다 */
-  o.orgs=r.who.filter(function(w){return NAMES.indexOf(w)<0}).map(function(w){var g=S.orgs.filter(function(x){return x.name===ORG[w]})[0],n=U.records({who:w}).length;return g?{name:w,to:U.to.org(g.start),n:n}:n>1&&{name:w,to:U.to.who(w),n:n}}).filter(Boolean);
+  o.orgs=r.who.filter(function(w){return NAMES.indexOf(w)<0}).map(function(w){var g=S.orgs.filter(function(x){return x.name===w})[0],n=U.records({who:w}).length;return g?{name:w,to:U.to.org(g.start),n:n}:n>1&&{name:w,to:U.to.who(w),n:n}}).filter(Boolean);
   o.places=r.places.map(function(w){var n=U.records({place:w}).length;return n>1&&{name:w,to:U.to.place(w),n:n}}).filter(Boolean);
   ['stories','events','people','orgs','places'].forEach(function(k){o.total+=o[k].length});
   return o;
 };
+/* 이야기의 장소: 제목, 묶인 사건, 이야기에 쓴 자료의 장소에서 지도에 있는 건물만. 없으면 빈 배열.
+   자료의 장소만 근거일 때는 그 건물을 가리키는 자료가 2건 이상이어야 한다(사진 한 장을 찍은 곳을 이야기의 장소라고 하지 않는다) */
+U.storyPlaces=function(s){
+  var o=U.campusIn(s.title),n={};function add(b){if(o.indexOf(b)<0)o.push(b)}
+  S.records.forEach(function(r){var l=r.places.map(U.onCampus).filter(Boolean);if(l.length&&U.related(r.id).stories.indexOf(s)>-1)l.forEach(function(b){n[b]=(n[b]||0)+1})});
+  s.events.forEach(function(id){var e=evBy[id];if(e)U.campusIn(e.title,e.text).forEach(add)});
+  Object.keys(n).forEach(function(b){if(n[b]>1)add(b)});
+  return o;
+};
 /* 자료 정보 표에 놓을 줄. [이름, 값]의 배열이고 빈 값은 빠져 있다 */
 U.info=function(r){return [['시기',U.when(r)],['유형',r.kind],['장소',r.place||r.places.join(', ')],['만든 사람',r.creator],['소장처',r.holder],['출처',r.source],['이용 조건',r.license]].filter(function(x){return x[1]})};
+/* 출처 한 줄. 이용 조건이 정해진 자료는 그 이름까지 붙인다('위키미디어 공용, 생각하는 나무, CC BY-SA 4.0') */
+U.credit=function(r){return [r.source,r.license.split('(')[0]].filter(Boolean).join(', ')};
 /* 출처 복사에 쓰는 한 줄 */
-U.cite=function(r,url){return [/「/.test(r.title)?r.title:'「'+r.title+'」',r.when,r.holder,r.source,'순천향대학교 50주년 디지털 역사관',url].filter(Boolean).join(', ')};
+U.cite=function(r,url){return [/「/.test(r.title)?r.title:'「'+r.title+'」',r.when,r.holder,U.credit(r),'순천향대학교 50주년 디지털 역사관',url].filter(Boolean).join(', ')};
 /* 이야기 대표 사진의 이름과 날짜. show가 true면 카드와 상세에 text를 꼭 보인다. credit이 있으면 함께 보인다(CC BY-SA). 사진이 없으면 null */
 U.caption=function(s){
   if(!s||!s.photo)return null;
@@ -201,12 +262,46 @@ U.warm=function(c){$$('.ph-o[data-src]',c).forEach(function(i){i.onload=function
 function warm(e){var c=e.target.closest&&e.target.closest('.lit-card,.lit');if(c)U.warm(c)}
 document.addEventListener('pointerover',warm);document.addEventListener('focusin',warm);
 
-frame();
+/* 머리글의 대메뉴(폭 1000 이상). 다섯 묶음의 하위 메뉴가 한 판으로 함께 열리고 닫힌다.
+   마우스를 올리거나, 탭 키로 들어오거나, 누르면 열린다. 닫힘: 포인터가 머리글과 판을 벗어나고 0.25초 뒤, 초점이 메뉴 밖으로 나갈 때, Esc, 판 밖을 누를 때.
+   탭 키는 대메뉴와 그 하위 메뉴를 차례로 지난다. 화살표 키는 덧붙인 것이고 초점을 가두지 않는다 */
+function nav(){
+  var n=$('.nav'),top=$('.top'),li=$$('.nav>ul>li'),bs=$$('.nav-b',n),ps=$$('.nav-p',n),on=false,tab=false,hush=false,how='',t;
+  function quiet(v){hush=v;top.classList.toggle('hush',v)}
+  function size(){n.style.setProperty('--ph',Math.max.apply(null,ps.map(function(p){return p.offsetHeight}))+'px')}
+  function set(v){clearTimeout(t);if(on===v||v&&!n.offsetWidth)return;on=v;top.classList.toggle('on',v);bs.forEach(function(b){b.setAttribute('aria-expanded',v)});if(v)size()}
+  U.navShut=function(){set(false)};
+  document.addEventListener('keydown',function(e){var f=document.activeElement;tab=e.key==='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey;
+    if(tab&&e.shiftKey&&!on&&(f===$('.top-r').firstElementChild||bs.indexOf(f)>0))set(true);   /* 거꾸로 들어올 때는 초점이 옮겨 가기 전에 열어, 마지막 하위 메뉴부터 역순으로 닿게 한다 */
+    if(e.key!=='Escape'||!on||$('dialog[open]'))return;
+    var a=document.activeElement,l=li.filter(function(x){return x.contains(a)})[0];e.preventDefault();e.stopPropagation();
+    quiet(n.matches(':hover'));if(l)$('.nav-b',l).focus({preventScroll:true});set(false)},true);   /* 올린 채 Esc로 닫으면 포인터가 나갔다 와야 다시 열린다 */
+  document.addEventListener('pointerdown',function(e){tab=false;how=e.pointerType;if(on&&!n.contains(e.target))set(false)},true);
+  n.addEventListener('pointerleave',function(){quiet(false)});
+  top.addEventListener('pointerenter',function(){clearTimeout(t)});
+  top.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){clearTimeout(t);t=setTimeout(function(){if(!n.contains($(':focus-visible')))set(false)},250)}});
+  n.addEventListener('focusout',function(e){if(on&&e.relatedTarget&&!n.contains(e.relatedTarget))set(false)});
+  addEventListener('resize',function(){if(on){if(n.offsetWidth)size();else set(false)}});
+  bs.forEach(function(b){
+    b.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'&&!hush)set(true)});
+    b.addEventListener('focus',function(){if(tab)set(true)});
+    b.addEventListener('click',function(e){set(e.detail&&how==='mouse'?true:!on)});   /* 마우스는 이미 열려 있으므로 닫지 않는다. 손가락, Enter와 Space, 화면 낭독기의 누르기는 열고 닫는다 */
+  });
+  ps.forEach(function(p,i){p.addEventListener('click',function(e){if(!e.target.closest('a')||e.metaKey||e.ctrlKey||e.shiftKey)return;bs[i].focus({preventScroll:true});set(false)})});
+  n.addEventListener('keydown',function(e){
+    var k=e.key,a=document.activeElement,i=li.findIndex(function(x){return x.contains(a)});if(i<0||!/^Arrow/.test(k)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    var s=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0,l=$$('a',ps[i]),at=l.indexOf(a),go;
+    if(s){var q=li[i+s]&&$$('a',ps[i+s]);go=!q?a:at<0?bs[i+s]:q[Math.min(at,q.length-1)]}
+    else if(k==='ArrowDown'){set(true);go=l[at+1]||a}
+    else go=at>0?l[at-1]:bs[i];
+    e.preventDefault();e.stopPropagation();go.focus()});
+}
+frame();give();nav();
 $('#q').addEventListener('input',tell);
 $('.search-f').addEventListener('submit',function(e){e.preventDefault();location.href=U.to.search($('#q').value.trim())});
-/* 머리글: 맨 위와 걷는 무대 안에서만 비친다 */
+/* 머리글: 맨 위와 걷는 무대 안에서만 비친다. 메인 첫 화면을 내리는 동안에는 지나가는 글과 겹치지 않게 바탕을 깐다 */
 var walk=$('#walk');
-function head(){root.classList.toggle('clear',scrollY<12||!!walk&&root.classList.contains('walking')&&walk.getBoundingClientRect().bottom>=innerHeight-2)}
+function head(){var r=walk&&walk.getBoundingClientRect();root.classList.toggle('ontop',scrollY<12);root.classList.toggle('clear',scrollY<12||!!walk&&root.classList.contains('walking')&&r.top<=2&&r.bottom>=innerHeight-2)}
 addEventListener('scroll',head,{passive:true});addEventListener('resize',head);addEventListener('load',head);head();
 /* 연도 자: 눌러서, 끌어서, 화살표 키로 */
 U.ruler=function(el,o){

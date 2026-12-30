@@ -131,6 +131,10 @@ article{min-width:0}
 .see-p a{padding-left:234px}
 .see-p .face{position:absolute;left:0;top:0;width:208px;height:100%;aspect-ratio:auto}
 .see-p .face img{object-position:50% 20%}
+/* 이야기의 장소. 함께 보기 아래 한 줄, 원고가 없는 이야기는 연혁 아래 한 줄 */
+.see+.at{padding:0 var(--edge)}
+.at{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(20px,2.4vw,36px);margin-top:var(--s3)}
+.at p{display:flex;flex-wrap:wrap;gap:0 28px}
 
 /* 원고를 준비하는 이야기 */
 .brief{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s5) clamp(40px,6vw,110px);padding:var(--s5) var(--edge) 0}

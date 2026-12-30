@@ -8,6 +8,8 @@
 .og-name .num{display:block;font-size:clamp(72px,8.4vw,144px);color:#8ea6d2;transition:color .4s;margin-left:-.03em}
 .og-name a:hover .num,.og-name a:focus-visible .num{color:#f2f7ff}
 .og-name b.t-h2{display:block;margin-top:28px;font-size:clamp(24px,2.5vw,38px)}
+.og-name>p{margin-top:4px;color:var(--soft)}
+.og-t{display:block;margin-top:4px;font:500 17px/1.6 var(--num),var(--ko);color:var(--soft)}
 /* 갈래별 표 */
 .og{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:0 24px;margin-top:var(--s5);padding-top:22px;border-top:1px solid var(--line2)}
 .og>h2{position:sticky;top:calc(var(--top) + 20px);align-self:start}

@@ -1,4 +1,4 @@
-/* 통합검색. 찾는 줄과 작은 사진은 archive.css를 함께 쓴다 */
+/* 검색 화면(search.html). 찾는 줄과 작은 사진은 archive.css를 함께 쓴다 */
 .se .ar-head{padding-bottom:var(--s3)}
 .se mark{background:none;color:#a9c8ff;font-weight:700}
 .se-body{display:grid;grid-template-columns:minmax(220px,264px) minmax(0,1fr);gap:0 clamp(36px,4.4vw,72px);margin:0 var(--pad);padding:var(--s3) 0 var(--s6)}

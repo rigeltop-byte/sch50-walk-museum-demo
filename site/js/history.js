@@ -34,6 +34,7 @@ function links(e){
   var h=e.stories.map(function(no){var s=U.story(no);return s?'<li><span>관련 이야기</span><a class="go" href="'+U.to.story(no)+'">'+esc(s.title).replace(/’(?=[가-힣])/g,'’\u2060')+'</a></li>':''});
   h=h.concat(e.people.map(function(id){var p=U.person(id);return p?'<li><span>관련 인물</span><a class="go" href="'+U.to.leader(id)+'">'+esc(p.name)+'</a></li>':''}));
   if(e.dept||GRAD.test(e.text))h.push('<li><span>학과와 조직</span><a class="go" href="orgs.html#'+e.year+'">학과 변천 보기</a></li>');
+  U.campusIn(e.title,e.text).forEach(function(b){h.push('<li><span>장소</span><a class="go" href="'+U.to.campus(b)+'">'+esc(b)+', 지도에서 보기</a></li>')});
   h=h.join('');return h?'<ul class="rel">'+h+'</ul>':'';
 }
 /* 사진을 찍은 달이 사건의 달과 다르면 사진 이름과 날짜를 밝힌다 */
@@ -51,7 +52,7 @@ function drawList(){
   ax.hidden=!l.length;
   ax.innerHTML='<ol>'+Object.keys(all).map(function(y){var n=(by[y]||[]).length,t='<span>'+y+'</span><u style="--n:'+n+'"></u>';
     return '<li>'+(n?'<a href="#'+y+'" data-y="'+y+'" aria-label="'+y+'년, '+n+'건">'+t+'</a>':'<span class="no" aria-hidden="true">'+t+'</span>')+'</li>'}).join('')+'</ol><q aria-hidden="true"></q>';
-  list.innerHTML=years.map(function(y){return '<section class="yr" id="y'+y+'" data-y="'+y+'" aria-labelledby="h'+y+'"><div class="yr-h"><h2 id="h'+y+'" tabindex="-1" aria-label="'+y+'년, '+by[y].length+'건"><span class="num">'+y+'</span></h2></div><ol>'+by[y].map(row).join('')+'</ol></section>'}).join('')||empty();
+  list.innerHTML=years.map(function(y){return '<section class="yr" id="y'+y+'" data-y="'+y+'" aria-labelledby="h'+y+'"><div class="yr-h"><h2 id="h'+y+'" tabindex="-1" aria-label="'+y+'년, '+by[y].length+'건"><span class="num">'+y+'</span></h2>'+(U.campusYear(y)?'<a class="go yr-c" href="'+U.to.campus(y)+'"><span class="vh">'+y+'년, </span>이 해의 캠퍼스 보기</a>':'')+'</div><ol>'+by[y].map(row).join('')+'</ol></section>'}).join('')||empty();
 }
 function empty(){
   var o=S.eras.map(function(x,i){return {i:i,n:U.events({era:i,cat:cat}).length}}).filter(function(x){return x.n});

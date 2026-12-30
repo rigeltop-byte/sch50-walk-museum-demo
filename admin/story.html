@@ -21,7 +21,12 @@
  <div class="add" id="add"><span class="dim">아래에 더하기</span><button type="button" class="b s" data-add="para">단락</button><button type="button" class="b s" data-add="img">사료 이미지</button><button type="button" class="b s" data-add="doc">문서 카드</button><button type="button" class="b s" data-add="quote">인용</button></div>
 </div>
 <aside>
+ <h2 class="side-h">지금 방문자에게 보이는 상태</h2><div id="pbx"></div>
  <h2 class="side-h">목차</h2><ol class="toc" id="toc"></ol>
+ <h2 class="side-h">번호와 순서</h2>
+ <dl class="kv" id="nos"></dl>
+ <p class="dim sm" style="margin:8px 0 6px">번호는 주소에 쓰는 고정 값입니다. 순서를 바꾸어도 번호와 주소는 그대로입니다.</p>
+ <p style="margin-bottom:28px"><button type="button" class="t sm" id="odr">순서 바꾸기</button></p>
  <h2 class="side-h">시대와 주제</h2>
  <p class="stc"><label for="er-s">시대</label><select id="er-s"></select></p>
  <p class="stc"><label for="tp-s">주제</label><select id="tp-s"></select></p>
@@ -33,13 +38,11 @@
 </aside>
 </div>
 <div class="dock"><div><strong id="ck-t"></strong><ul class="chk" id="ck"></ul></div><div class="r"><button type="button" class="b" data-toast="저장했습니다.">저장</button><button type="button" class="b p" id="rq">승인 요청 보내기</button><a class="b p" href="approvals.html" id="ap" hidden>승인 화면에서 확인하기</a></div></div>
-<dialog id="dl" aria-labelledby="dl-t"><div class="dl-h"><h2 id="dl-t">50개 이야기</h2><button type="button" class="b s" data-close>닫기</button></div><div class="dl-b"><p style="margin-bottom:14px"><label class="sr" for="sq">이야기 찾기</label><input type="search" id="sq" placeholder="제목으로 찾기"></p><table><thead><tr><th style="width:44px">번호</th><th>제목</th><th style="width:130px">시기</th><th style="width:116px">시대</th><th style="width:96px">원고</th></tr></thead><tbody id="sl"></tbody></table></div></dialog>
+<dialog id="dl" aria-labelledby="dl-t"><div class="dl-h"><h2 id="dl-t">50개 이야기</h2><button type="button" class="b s" data-close>닫기</button></div><div class="dl-b"><p style="margin-bottom:14px"><label class="sr" for="sq">이야기 찾기</label><input type="search" id="sq" placeholder="제목으로 찾기"></p><p class="dim sm" style="margin-bottom:10px">화면에 놓이는 순서대로 보입니다. 화살표로 순서를 바꿉니다. 번호와 주소는 바뀌지 않습니다.</p><table><thead><tr><th style="width:104px">순서</th><th style="width:52px">번호</th><th>제목</th><th style="width:130px">시기</th><th style="width:116px">시대</th><th style="width:96px">원고</th></tr></thead><tbody id="sl"></tbody></table></div></dialog>
 <dialog id="pk" aria-labelledby="pk-t"><div class="dl-h"><h2 id="pk-t">기록관에서 이미지 고르기</h2><button type="button" class="b s" data-close>닫기</button></div><div class="dl-b"><div class="grid3" id="pkg"></div></div></dialog>
 </main>
 <script src="js/data.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/story.js"></script>
-<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
-<div class="sch-draft" role="note">시연용 화면 · 예시 자료</div>
 </body>
 </html>

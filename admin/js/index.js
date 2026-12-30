@@ -28,7 +28,7 @@ function draw(){
   p.forEach(r=>t.push(['wait',r.t,r.kind+'. '+r.note,'approvals.html?r='+r.id,'확인하기']));
  }
  /* 엑셀로 일괄 등록한 묶음 */
- const bu=S.bulk&&S.bulk.last;if(bu&&S.role!=='approver')t[ed?'unshift':'push'](['draft','일괄 등록한 '+bu.t+'건','자료 '+bu.n.rec+'건, 동의서 '+bu.n.cs+'건, 연혁 '+bu.n.ev+'건. 승인을 요청하기 전에 확인해 주세요.','bulk.html?r','결과 보기']);
+ const bu=S.bulk&&S.bulk.last;if(bu&&S.role!=='approver'&&!(S.imp.find(m=>m.id===bu.id)||{}).undo)t[ed?'unshift':'push'](['draft','일괄 등록한 '+bu.t+'건','자료 '+bu.n.rec+'건, 동의서 '+bu.n.cs+'건, 연혁 '+bu.n.ev+'건. 승인을 요청하기 전에 확인해 주세요.','bulk.html?r','결과 보기']);
  const wn=[n.msg&&'축하 메시지 '+n.msg+'건',n.give&&'사료 기증 신청 '+n.give+'건',n.info&&'정보 보태기 '+n.info+'건'].filter(Boolean);
  if(wn.length)t.push(['new','방문자가 보낸 것 '+(n.msg+n.give+n.info)+'건',wn.join(', '),'participation.html','참여 보기']);
  $('#todo').innerHTML=t.map(x=>'<li>'+(x[0]==='new'?A.tagm('wait','wait','접수'):mark(x[0]))+'<span><b>'+esc(x[1])+'</b><span class="dim">'+esc(x[2])+'</span></span><a class="b s" href="'+x[3]+'">'+x[4]+'</a></li>').join('');
@@ -37,7 +37,7 @@ function draw(){
   [c('초상 동의서'),'얼굴이 보이는데 초상 동의서가 없는 공개 자료','동의서를 붙이거나 공개 수준을 다시 정합니다.','records.html?f=초상 동의서','자료 보기'],
   [c('수집 경위'),'수집 경위가 확인 중인 자료','어디에서 어떻게 받은 자료인지 확인합니다.','records.html?f=수집 경위','자료 보기'],
   [c('시기'),'시기가 비어 있는 자료','방문자 화면에서 시기 미상으로 나옵니다.','records.html?f=시기','자료 보기'],
-  [c('소장처'),'소장처가 비어 있는 자료','방문자 화면에서 소장처 줄이 빠진 채로 나옵니다.','records.html?f=소장처','자료 보기'],
+  [c('소장처'),'소장처가 비어 있는 자료','방문자 화면에서 소장처 줄이 빠진 채로 나옵니다. 책에서 옮긴 자료는 출처가 나옵니다.','records.html?f=소장처','자료 보기'],
   [ne,'근거 자료를 잇지 않은 연혁','기록관 자료에서 골라 잇습니다.','timeline.html?f=noe','연혁 보기'],
   [np,'근거 자료를 잇지 않은 인물','약력과 재임 기간을 확인한 자료를 잇습니다.','people.html','인물 보기'],
   [D.stories.length-1,'원고가 없는 이야기','제목과 한 줄 요약만 공개되어 있습니다. '+(nl?nl+'편은 요약도 비어 있습니다.':''),'story.html#list','이야기 보기'],

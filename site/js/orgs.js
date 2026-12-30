@@ -1,15 +1,16 @@
-/* 학과와 조직: 조직 27건을 연도순으로. 대학·대학원·학과에는 연혁의 신설, 이름 변경 사건을 더한다 */
+/* 학과와 조직: 조직 25건을 연도순으로. 대학·대학원·학과에는 연혁의 신설, 이름 변경 사건을 더한다 */
 (function(){
 'use strict';
 var $=U.$,$$=U.$$,esc=U.esc,S=window.SCH;
 function has(y){return U.events({year:y}).length}
-/* 연혁 351건에 없고 설명 글에만 연도가 있는 조직. '「순천향 역사」에 1980년 자연과학대학으로 확장·개편했다고 적혀 있습니다.' → '1980년 확장·개편. 근거 「순천향 역사」' */
-function cited(o){return o.desc.match(/^(「.+?」)에 (\d{4}년) .+ 확장·개편했다고/)}
-function note(o){var m=cited(o);return m?m[2]+' 확장·개편. 근거 '+m[1]:o.desc.replace(/\.$/,'')}
+/* 연혁 351건에 없고 설명 글에만 연도가 있는 조직. '「순천향 역사」에 1980년 자연과학대학으로 확장·개편했다고 적혀 있습니다.' → '1980년 확장·개편' */
+function cited(o){return o.desc.match(/^「.+?」에 (\d{4}년) .+ 확장·개편했다고/)}
+function note(o){var m=cited(o);return m?m[1]+' 확장·개편':o.desc.replace(/\.$/,'')}
 
-/* 대학 이름이 바뀐 길 */
-var uni=S.orgs.filter(function(o){return o.kind==='대학'}).sort(function(a,b){return a.start-b.start});
-$('.og-name ol').innerHTML=uni.map(function(o){return '<li><a href="'+U.to.year(o.start)+'"><span class="num" aria-hidden="true">'+o.start+'</span><b class="t-h2">'+esc(o.name)+'</b><span class="vh">, </span><span class="go">'+o.start+'년 연혁</span></a></li>'}).join('');
+/* 대학 이름이 바뀐 길: 한 조직(names가 있는 것)의 이름을 쓴 순서대로 */
+var uni=S.orgs.filter(function(o){return o.names})[0];
+$('#og-name').textContent=uni.name;
+$('.og-name ol').innerHTML=uni.names.map(function(a){return '<li><a href="'+U.to.year(a[1])+'"><span class="num" aria-hidden="true">'+a[1]+'</span><b class="t-h2">'+esc(a[0])+'</b><span class="og-t">'+a[1]+'~'+(a[2]||'현재')+'</span><span class="go">'+a[1]+'년 연혁</span></a></li>'}).join('');
 
 var groups=[
  ['단과대학·대학원·학과',['단과대학','대학원'],true],

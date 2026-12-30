@@ -1,4 +1,4 @@
-/* 순천향기록관: 찾는 조건을 주소에서 읽고 쓰기, 자료 카드 그리기(통합검색도 함께 씀), 검색 결과 화면. 자료 상세(rec)는 record-modal.js가 연다 */
+/* 순천향기록관(메뉴의 「통합검색」): 찾는 조건을 주소에서 읽고 쓰기, 자료 카드 그리기(search.html도 함께 씀), 검색 결과 화면. 자료 상세(rec)는 record-modal.js가 연다 */
 (function(){
 'use strict';
 var $=U.$,$$=U.$$,esc=U.esc,S=window.SCH;
@@ -8,7 +8,7 @@ var F=[['decade','연대'],['place','장소'],['topic','주제어'],['perf','성
 var A=U.arc={};
 A.read=function(){var o={q:U.param('q').trim(),type:cut('type').filter(function(t){return S.types.indexOf(t)>-1}),sort:U.param('sort'),view:U.param('view')==='list'?'list':''};
   if(!SORTS.some(function(s){return s[0]===o.sort}))o.sort='';
-  F.forEach(function(f){o[f[0]]=cut(f[0])});return o};
+  F.forEach(function(f){o[f[0]]=cut(f[0])});['who','place'].forEach(function(k){o[k]=o[k].map(function(v){return U.nameIn(k==='who'?k:'places',v)}).filter(function(v,i,l){return l.indexOf(v)===i})});return o};
 function cut(k){return U.param(k).split(',').map(function(v){return v.trim()}).filter(Boolean)}
 /* 'q=도서관&type=사진' 모양. 비면 빈 글자 */
 A.query=function(o){var a=[];function p(k,v){if(v&&v.length)a.push(k+'='+[].concat(v).map(encodeURIComponent).join(','))}
@@ -30,7 +30,7 @@ A.tag=function(r){function k(x){return x.title+'|'+U.when(x)+'|'+x.type}
   return l.length<2?'':', '+(p&&p.alt||l.length+'건 가운데 '+(l.indexOf(r)+1)+'번째')};
 function tag(r){var t=A.tag(r);return t&&'<span class="vh">'+esc(t.slice(2))+'</span>'}
 /* 이용 조건이 정해진 사진은 사진이 보이는 자리마다 출처를 적는다 */
-A.credit=function(r){return r.license?'<span class="rc-c"><span class="vh">사진 출처 </span>'+esc(r.source).replace(/CC [^,]+$/,'<span style="white-space:nowrap">$&</span>')+'</span>':''};
+A.credit=function(r){return r.license?'<span class="rc-c"><span class="vh">사진 출처 </span>'+esc(U.credit(r)).replace(/CC [^,]+$/,'<span style="white-space:nowrap">$&</span>')+'</span>':''};
 /* 작은 사진은 제 크기까지만 키우고 남는 자리는 어둡게 둔다 */
 A.thumb=function(r,sizes){var p=S.pics[r.photo];return '<span class="thumb"'+(p?'':' aria-hidden="true"')+'>'+(p?'<span class="mat"'+(p.max?' style="max-width:'+p.max+'px"':'')+'>'+U.photo(r.photo,{set:'o',lit:true,alt:'',ratio:'auto',sizes:sizes})+'</span>':A.sheet(r))+'</span>'};
 A.card=function(r,sizes){return '<a class="lit-card rc" href="'+U.to.record(r.id)+'">'+A.thumb(r,sizes)+'<span class="rc-t">'+esc(r.title)+'</span><span class="rc-m"><span class="yn">'+esc(U.when(r))+'</span><span>'+esc(r.type)+'</span></span>'+A.credit(r)+tag(r)+'</a>'};
@@ -43,10 +43,10 @@ function but(o,k){var x={};for(var n in o)x[n]=o[n];x[k]=k==='q'?'':[];return x}
 function picked(){return F.reduce(function(n,f){return n+st[f[0]].length},0)}
 
 /* 필터 항목은 한 번만 만들고 건수와 켜짐만 바꾼다(초점이 사라지지 않게) */
-var opts={},FULL=['decade','topic','perf'];   /* FULL: 0건인 값도 흐리게 다 보이는 필터 */
+var opts={},FULL=['decade','topic'];   /* FULL: 0건인 값도 흐리게 다 보이는 필터 */
 function vals(r,k){return k==='decade'?[U.decade(r)]:k==='place'?r.places:k==='topic'?r.terms:k==='perf'?r.perf:r.who}
 F.forEach(function(f){var k=f[0],c={};S.records.forEach(function(r){vals(r,k).forEach(function(v){c[v]=(c[v]||0)+1})});
-  opts[k]=k==='perf'?S.perfs.slice():k==='topic'?S.terms.slice():Object.keys(c).sort(k==='decade'?function(a,b){return (a==='시기 미상')-(b==='시기 미상')||(a<b?-1:1)}:function(a,b){return c[b]-c[a]||a.localeCompare(b,'ko')})});   /* 성과와 주제어는 자료가 없는 값도 정해진 순서로 둔다 */
+  opts[k]=k==='perf'?S.perfs.slice():k==='topic'?S.terms.slice():Object.keys(c).sort(k==='decade'?function(a,b){return (a==='시기 미상')-(b==='시기 미상')||(a<b?-1:1)}:function(a,b){return c[b]-c[a]||a.localeCompare(b,'ko')})});   /* 성과와 주제어는 정해진 순서로. 0건인 성과는 보이지 않는다 */
 ff.innerHTML=F.map(function(f){var k=f[0];return '<fieldset data-k="'+k+'"><legend>'+f[1]+'</legend><ul>'+opts[k].map(function(v){
   var m=/^(\d{4})(.*)$/.exec(v);
   return '<li><label><input type="checkbox" value="'+esc(v)+'"><span>'+(m?'<i class="yn">'+m[1]+'</i>'+m[2]:esc(v))+'</span>'+'<em></em></label></li>'}).join('')+'</ul>'+(FULL.indexOf(k)>-1?'':'<button type="button" class="ar-more" aria-expanded="false"></button>')+'</fieldset>'}).join('')+'<button type="button" class="ar-clear go">필터 모두 지우기</button>';
@@ -70,9 +70,12 @@ function filters(){
   $('.ar-body').classList.toggle('bare',bare);   /* 고를 필터가 하나도 없으면 왼쪽 칸을 접는다 */
   $('.ar-clear',ff).hidden=!picked();
 }
+/* 고른 장소가 캠퍼스 지도에 있으면 결과 머리에 한 줄 */
+var maps=document.createElement('p');maps.className='ar-map';chips.after(maps);
+function onMap(){var l=st.place.map(U.onCampus).filter(Boolean);maps.hidden=!l.length;maps.innerHTML=l.map(function(b){return '<a class="go" href="'+U.to.campus(b)+'">'+esc(b)+', 지도에서 보기</a>'}).join('')}
 function draw(){
   var l=A.list(st),n=picked();
-  tabs();filters();
+  tabs();filters();onMap();
   $('.ar-x').hidden=!st.q;$('.ar-all').href=U.to.search(st.q);
   $('#ar-n').innerHTML='자료 <b class="yn">'+l.length+'</b>건';
   $('.ar-fb b').textContent=n||'';$('.ar-done button').textContent='자료 '+l.length+'건 보기';
@@ -141,5 +144,6 @@ var mq=matchMedia('(max-width:900px)'),dr=$('#ar-drawer');
 function place(){(mq.matches?$('.ar-slot'):$('.ar-side')).appendChild(ff);if(!mq.matches&&dr.open)dr.close()}
 mq.addEventListener('change',place);place();
 
+U.recordList=function(){return A.list(st).map(function(r){return r.id})};   /* 자료 창의 이전·다음 순서: 지금 보이는 결과의 순서 */
 inp.value=st.q;draw();
 })();

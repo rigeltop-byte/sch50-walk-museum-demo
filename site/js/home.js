@@ -5,9 +5,12 @@ var MIN=1978,MAX=2028,LAST=2026;   /* 걷는 연도, 기록이 있는 마지막 
 var beats=$$('.beat').map(function(el){return {el:el,a:+el.dataset.y0,b:+el.dataset.y1,len:+el.dataset.len,era:+el.dataset.era,num:$('.num',el),say:$('.say',el),cur:0}});
 var walking=null,vh=0,lw=0,total=0,cur=0,on=null;
 
-/* ---------- 처음 화면: 통합검색과 바로 찾는 낱말 ---------- */
-$('.it-w ul').innerHTML=['입학식','도서관','서석조','글로컬대학'].filter(function(w){return U.searchAll(w).total}).map(function(w){return '<li><a href="'+U.to.search(w)+'">'+w+'</a></li>'}).join('');
+/* ---------- 처음 화면: 검색, 내리는 동안 어두운 바탕을 파랑으로 ---------- */
 $('.it-f').addEventListener('submit',function(e){e.preventDefault();location.href=U.to.search($('#iq').value.trim())});
+/* 첫 화면을 얼마나 내렸는지(0 맨 위, 1 다 지나감)를 --q에 적는다. 색은 home.css가 정한다 */
+var intro=$('#intro'),q0=-1;
+function tint(){var q=Math.max(0,Math.min(1,scrollY/intro.offsetHeight)).toFixed(3);if(q!==q0){q0=q;root.style.setProperty('--q',q)}}
+addEventListener('scroll',tint,{passive:true});addEventListener('resize',tint);addEventListener('load',tint);tint();
 
 /* 사진 이름과 시기. 자료의 값을 그대로 적는다(이름에 시기가 들어 있으면 한 번만) */
 $$('[data-rec]').forEach(function(p){var r=U.record(p.dataset.rec);if(r)p.innerHTML='<span class="vh">사진 </span>'+U.esc(r.title.indexOf(r.when)<0?r.title+', '+r.when:r.title)});
@@ -27,7 +30,10 @@ function fill(b,y){
 /* 기록 칸의 높이는 장면마다 같다. 넘치면 아래 줄부터 덜어 내되 주요 사건은 남긴다 */
 function fit(b){var l=$('.now',b.el);if(walking&&l)while(l.children.length>1&&l.offsetHeight>b.say.clientHeight+1){var x=$$('li:not(.mj)',l).pop()||l.lastElementChild;x.remove()}}
 var mark=U.ruler($('.ruler'),{min:MIN,max:MAX,eras:S.eras,deca:function(y){return y%10===8},mid:function(){return false},go:go,next:function(c,d){return Math.max(MIN,Math.min(MAX,c+d))}});
-function show(y,era){cur=y;mark(y,era,y+'년, '+S.eras[era][0])}
+/* 연도 자 위의 「이 해의 캠퍼스 보기」. 연결은 하나이고 지금 해를 따라간다. 지도는 2026년까지라 그 뒤의 해에는 2026년을 연다 */
+var campus=$('.r-go');
+function camp(y){campus.href=U.to.campus(Math.min(y,LAST));campus.innerHTML=y>LAST?'지금의 캠퍼스 보기':'<span class="vh">'+y+'년, </span>이 해의 캠퍼스 보기'}
+function show(y,era){cur=y;camp(y);mark(y,era,y+'년, '+S.eras[era][0])}
 function set(b,y){
   fill(b,y);if(cur!==y)show(y,b.era);
   if(on!==b){if(on)on.el.classList.remove('on');b.el.classList.add('on');on=b}
@@ -65,27 +71,16 @@ var tick=false;addEventListener('scroll',function(){if(!tick){tick=true;requestA
 var rw=innerWidth;addEventListener('resize',function(){if(innerWidth===rw&&Math.abs(innerHeight-vh)<130&&innerWidth<1001)return;rw=innerWidth;
   /* 걷던 해, 또는 읽던 구역으로 돌아간다 */
   var y=cur,at=$$('main>section').filter(function(s){return s.getBoundingClientRect().bottom>(s===walk&&walking?innerHeight:innerHeight*.4)})[0],top=at&&at.getBoundingClientRect().top;
-  layout();if(at===walk&&y){go(y,true);draw()}else if(at)scrollBy({top:at.getBoundingClientRect().top-top,behavior:'instant'});where()});
+  layout();if(at===walk&&y){go(y,true);draw()}else if(at)scrollBy({top:at.getBoundingClientRect().top-top,behavior:'instant'})});
 /* 걷는 무대가 화면을 반 넘게 채웠을 때만 화살표 키로 해를 옮긴다 */
 function onStage(){var r=walk.getBoundingClientRect();return r.top<innerHeight*.5&&r.bottom>innerHeight*.5}
 document.addEventListener('keydown',function(e){if((e.key!=='ArrowRight'&&e.key!=='ArrowLeft')||U.typing(e)||e.defaultPrevented||!onStage())return;e.preventDefault();go(Math.max(MIN,Math.min(MAX,cur+(e.key==='ArrowRight'?1:-1))),true)});
-document.addEventListener('click',function(e){var a=e.target.closest('[data-year]');if(a){e.preventDefault();go(+a.dataset.year)}});
+document.addEventListener('click',function(e){var a=e.target.closest('[data-year]');if(a){e.preventDefault();go(+a.dataset.year);
+  if(!e.detail&&a.closest('.it-y'))$('.r-t').focus({preventScroll:true})}});   /* 호 위의 연도를 키보드로 누르면 초점도 연도 자로. 첫 화면에 남아 있으면 다음 탭에서 되돌아간다 */
 function byHash(){var m=location.hash.match(/^#y?(\d{4})$/);if(m&&+m[1]>=MIN&&+m[1]<=MAX&&location.hash!=='#y2028')go(+m[1],true)}
 
 /* 글꼴이 늦게 오면 글의 높이가 달라지므로 기록을 다시 싣고 맞춘다 */
 function refit(){if(!walking)return;beats.forEach(function(b){b.cur=0});if(on)fill(on,cur);draw();rest()}
-
-/* ---------- 지금 보는 구간: 머리글 아래에 붙어 다닌다. 걷는 동안에는 시대 이름까지 ---------- */
-var hereL=$$('.here a'),hereS=hereL.map(function(a){return $(a.hash)}),hereE=$('.here-e'),hereI=-1;
-function where(){
-  var i=0;hereS.forEach(function(s,n){if(s.getBoundingClientRect().top<=innerHeight*.38)i=n});
-  if(innerHeight+scrollY>=root.scrollHeight-4)i=hereS.length-1;
-  var t=hereS[i]===walk?S.eras[cur?U.eraOf(cur):0][0]:'';
-  if(hereE.textContent!==t)hereE.textContent=t;else if(i===hereI)return;
-  hereI=i;hereL.forEach(function(a,n){if(n===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
-  var o=$('.here ol'),a=hereL[i];o.scrollLeft=a.offsetLeft-(o.clientWidth-a.offsetWidth)/2;   /* 좁은 화면에서는 켜진 이름을 가운데로 */
-}
-addEventListener('scroll',function(){requestAnimationFrame(where)},{passive:true});
 
 /* ---------- 나의 순천향 찾기 ---------- */
 var dial=$('.dial'),dIn=$('.dial-in'),h='';for(var y=MIN;y<=LAST;y++)h+='<span data-y="'+y+'">'+y+'</span>';dIn.innerHTML=h;
@@ -124,6 +119,7 @@ function tell(e){
   $('#a-place').innerHTML='<time>'+b[1]+'</time> '+(k>0?'입학하신 뒤 '+k+'년이 지나 사용승인을 받았습니다.':'사용승인을 받았습니다.<br>'+gap(k,''));
   var c=e&&e.target,o=c&&$(c===fd?'#a-dept':'#a-place');
   if(o)$('#find-n').textContent=o.innerText.replace(/\s+/g,' ');else if(told&&told!==yr)$('#find-n').textContent=n===yr?yr+'년 연혁 '+l.length+'건을 보여 줍니다.':yr+'년 연혁은 없습니다.';
+  var m=$('.find-m .go');m.href=U.to.campus()+'?in='+yr;m.textContent=yr+'년의 캠퍼스 보기';
   told=yr;
 }
 fd.addEventListener('change',tell);fp.addEventListener('change',tell);
@@ -179,32 +175,18 @@ sky.addEventListener('keydown',function(e){var l=lamps(),i=l.indexOf(document.ac
 (function(){var s=50,a=[];function r(){s=(s*16807)%2147483647;return s/2147483647}for(var i=0;i<90;i++)a.push('<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;opacity:'+(.15+r()*.5).toFixed(2)+'"></i>');$('.stars').innerHTML=a.join('')})();
 /* 불빛은 이 구역에 들어왔을 때 세 번 밝아졌다가 켜진 채로 멈춘다 */
 if(window.IntersectionObserver)new IntersectionObserver(function(l,o){if(l.some(function(x){return x.isIntersecting})){sky.classList.add('glow');o.disconnect()}},{threshold:.1}).observe(sky);
-/* 빈칸 알림: 입력칸에 이어 두고, 적기 시작하면 거둔다 */
-function need(i,o,m){function off(){o.textContent='';i.removeAttribute('aria-invalid')}i.addEventListener('input',function(){if(i.value.trim())off()});
-  return {off:off,ok:function(){if(i.value.trim()){off();return true}o.textContent=m;i.setAttribute('aria-invalid','true');i.focus();return false}}}
-var mf=$('.msg-f'),mn=$('#m-n'),mNeed=need($('#m-t'),$('#m-e'),'축하 메시지를 적어 주세요.'),gNeed=need($('#g-t'),$('#g-e'),'어떤 자료인지 적어 주세요.');
+var mf=$('.msg-f'),mn=$('#m-n'),mNeed=U.need($('#m-t'),$('#m-e'),'축하 메시지를 적어 주세요.');
 mf.addEventListener('submit',function(e){e.preventDefault();var t=$('#m-t').value.trim(),w=$('#m-w').value.trim();mn.textContent='';if(!mNeed.ok())return;
   var old=$$('.new',sky);if(old.length>2)old[0].remove();
   var l=light(t,w,true),a=saved();a.push([t,w]);try{localStorage.setItem(KEY,JSON.stringify(a.slice(-3)))}catch(x){}
   mf.reset();mn.textContent='메시지를 남겼습니다. 불빛이 하나 더 켜졌습니다.';l.scrollIntoView({block:'center',behavior:U.calm?'instant':'smooth'})});
-$('[data-leave]').addEventListener('click',function(e){e.preventDefault();mf.scrollIntoView({block:'center',behavior:U.calm?'instant':'smooth'});$('#m-t').focus({preventScroll:true})});
-
-/* ---------- 사료 기증 ---------- */
-var gy=$('#g-y'),gp=$('#g-p');
-gy.innerHTML='<option>잘 모르겠습니다</option>'+S.eras.map(function(e,i){return '<option>'+(i===0?e[2]+'년까지':i===4?e[1]+'년부터':e[1]+'년에서 '+e[2]+'년 사이')+'</option>'}).join('');
-gp.innerHTML='<option>잘 모르겠습니다</option>'+places.map(function(b){return '<option>'+U.esc(b[0])+'</option>'}).join('');
-$('.give-f').addEventListener('submit',function(e){e.preventDefault();var o=$('.give-o'),t=$('#g-t').value.trim();o.textContent='';if(!gNeed.ok())return;
-  o.textContent='기증 신청을 받았습니다. '+[$('input[name=k]:checked').value,gy.selectedIndex?gy.value:'',gp.selectedIndex?gp.value:'','“'+t+'”'].filter(Boolean).join(', ')});
-
-$('#give-d').addEventListener('close',function(){$('.give-f').reset();$('.give-o').textContent='';gNeed.off()});
-
 /* ---------- 50년사 차례 ---------- */
 var bk=0;function book(){var e=U.era(bk),st=U.stories({era:bk}),five=st.filter(function(s){return s.first}).concat(st.filter(function(s){return !s.first})).slice(0,5);$('.bk-p').innerHTML='<b class="num">'+e.from+'</b><div><h3>'+(bk+1)+'장 '+e.name+'</h3><p class="note">'+e.range+' · 이야기 '+st.length+'편 중 '+five.length+'편</p><ul>'+five.map(function(s){return '<li>'+U.esc(s.title)+'</li>'}).join('')+'</ul></div>';$('.bk-n').textContent=bk+1+' / 5';$$('[data-bk]').forEach(function(b){b.setAttribute('aria-disabled',bk+ +b.dataset.bk<0||bk+ +b.dataset.bk>4)})}
 $$('[data-bk]').forEach(function(b){b.addEventListener('click',function(){if(b.getAttribute('aria-disabled')==='true')return;bk+= +b.dataset.bk;book()})});book();
 
 if('scrollRestoration' in history&&/^#y?\d{4}$/.test(location.hash)&&location.hash!=='#y2028')history.scrollRestoration='manual';
-layout();turn(1998,true);tell();byHash();where();addEventListener('hashchange',byHash);
+layout();turn(1998,true);tell();byHash();addEventListener('hashchange',byHash);
 /* 글꼴과 걷기 구간 높이가 정해진 뒤에 자리로 다시 간다 */
 document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',refit);
-document.fonts&&document.fonts.ready.then(function(){turn(yr,true);refit();draw();where();if(location.hash&&!/^#y?(19|20)\d\d$/.test(location.hash)||location.hash==='#y2028'){var t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()}});
+document.fonts&&document.fonts.ready.then(function(){turn(yr,true);refit();draw();if(location.hash&&!/^#y?(19|20)\d\d$/.test(location.hash)||location.hash==='#y2028'){var t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()}});
 })();

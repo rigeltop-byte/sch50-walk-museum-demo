@@ -89,7 +89,20 @@ function during(){
   if(!l.length&&!all.length)return '';
   return '<section class="wrap du"><h2 class="t-h2">재임 기간의 순천향</h2>'+ruler(l)+
     '<ol class="du-l">'+l.map(function(e,i){return '<li><a href="'+U.to.year(e.year)+'" data-i="'+i+'"><time>'+e.date+'</time><span class="go">'+esc(e.title)+'</span></a></li>'}).join('')+'</ol>'+
-    (all.length>l.length?'<p class="du-m"><a class="go" href="'+U.to.year((l[0]||all[0]).year)+'">이 시기 연혁 모두 보기</a></p>':'')+'</section>';
+    (all.length>l.length?'<p class="du-m"><a class="go" href="'+U.to.year((l[0]||all[0]).year)+'">이 시기 연혁 모두 보기</a></p>':'')+campus()+'</section>';
+}
+
+/* ---------- 재임마다 그해의 캠퍼스 ----------
+   세상을 떠난 달에 재임이 끝난 분에게는 '퇴임'이라 하지 않는다. 캠퍼스 화면의 범위 밖의 해는 뺀다 */
+function campus(){
+  var end=p.life&&p.life.split('~')[1]||'';
+  function one(y,w){return U.campusYear(y)?'<a class="go" href="'+U.to.campus(y)+'"><time>'+y+'</time> '+w+'</a>':''}
+  var l=terms.map(function(t){
+    var a=+t.from.slice(0,4),now=t.to==='현재',b=now?U.campusTo:+t.to.slice(0,4);
+    var h=one(a,'취임한 해의 캠퍼스')+(now?one(b,'지금의 캠퍼스'):b===a?'':one(b,end&&end.slice(0,7)===t.to?'재임 마지막 해의 캠퍼스':'퇴임한 해의 캠퍼스'));
+    return h?'<li><span>'+t.no+' '+t.role+'</span><p>'+h+'</p></li>':'';
+  }).join('');
+  return l?'<ul class="du-c">'+l+'</ul>':'';
 }
 
 /* ---------- 관련 기록 ---------- */

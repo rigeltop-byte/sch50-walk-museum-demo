@@ -4,10 +4,17 @@
 .rm-w{display:grid;grid-template:64px minmax(0,1fr) auto/minmax(0,1.3fr) minmax(400px,1fr);height:100%}
 .rm-bar{grid-area:1/2;display:flex;align-items:center;gap:20px;padding:0 clamp(24px,2.6vw,36px);background:var(--rm)}
 .rm-bar p{margin-right:auto;font-size:15px;color:var(--lamp);font-weight:700}
-.rm-bar button{display:inline-flex;align-items:center;gap:10px;min-width:44px;min-height:48px;font-weight:700}
+.rm-bar button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:10px;min-width:44px;min-height:48px;font-weight:700}
 .rm-bar button:hover{color:var(--lamp)}
 .rm-bar svg{width:14px;fill:none;stroke:currentColor;stroke-width:1.8}
 .rm-less{display:none!important}
+/* 이전 자료, 다음 자료: 자료가 바뀌어도 자리가 그대로인 위쪽 줄에 둔다 */
+.rm-bar{gap:clamp(12px,1.4vw,20px)}
+.rm-nv{display:flex;align-items:center;gap:clamp(6px,.8vw,12px)}
+.rm-bar .rm-nv button{gap:7px;font-size:15px;white-space:nowrap}
+.rm-nv button svg{width:12px;flex:none}
+.rm-nv .yn{font-size:14px;color:var(--soft);white-space:nowrap;min-width:3.6em;text-align:center}
+.rm-bar .rm-nv button:disabled{color:#5d6d8c;cursor:default}
 
 /* 사진: 창 안에 다 보이게. 제 크기보다 키우지 않는다 */
 .rm-p{--ph:calc(var(--h) - 112px);grid-area:1/1/4/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0;padding:24px;background:#0a1120}
@@ -43,6 +50,7 @@ button.rm-ph{cursor:zoom-in}
 .rm-i dt{color:#a9b7cd;font-size:16px;line-height:1.7;white-space:nowrap}
 .rm-in{color:var(--ink);text-decoration:underline;text-decoration-color:var(--lamp);text-underline-offset:5px;white-space:nowrap}
 .rm-in:hover{color:var(--lamp)}
+.rm-map{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0}
 .rm-r dt{padding-top:12px}.rm-r dd{padding:2px 0}
 .rm-r .go{display:block;width:fit-content;padding:8px 0;line-height:1.65}.rm-r .go::after{display:inline-block;margin-left:.45em}
 .rm-r .go time{margin-right:.3em;color:var(--soft)}
@@ -81,7 +89,7 @@ button.rm-ph{cursor:zoom-in}
 @media(max-width:900px){
 .rm:not(.none){--h:100dvh;width:100%;height:100%;height:100dvh;border:0}
 .rm-w{display:block;overflow:auto;overscroll-behavior:contain;scroll-padding:68px 0 144px}
-.rm-bar{position:sticky;top:0;z-index:3;height:56px;padding:0 var(--pad)}
+.rm-bar{position:sticky;top:0;z-index:3;height:56px;padding:0 var(--pad);gap:14px}
 .rm-p{--ph:46dvh;padding:0;gap:0}
 .rm-p>.cap{padding:10px var(--pad)}
 .rm-p.doc{padding:24px var(--pad) 14px}.rm-p .rm-sheet{width:100%;min-height:0;padding:22px 20px}.rm-p .rm-sheet :is(b,span){font-size:21px}.rm-p .rm-sheet small{padding-top:28px}
@@ -95,5 +103,8 @@ button.rm-ph{cursor:zoom-in}
 .rm.zoom .rm-ph{width:min(var(--w),max(100%,calc(var(--ph)*var(--r))));margin:auto;flex:none}
 }
 @media(max-width:560px){.rm-a:has(.on) .btn{padding:0 14px}.rm-a:has(.on) .rm-n{min-width:44px;justify-content:center}.rm-a:has(.on) .rm-n span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.rm-s{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.rm-s b{font-size:15px}.rm-s .yn{font-size:14px}.rm-i{grid-template-columns:84px minmax(0,1fr)}}
-@media(max-width:374px){.rm-a .btn{padding:0 12px}.rm-n:not([hidden]){font-size:15px;gap:6px}}
+@media(max-width:374px){.rm-bar{gap:8px}.rm-nv{gap:4px}.rm-bar p{display:none}.rm-nv{margin-right:auto}.rm-a .btn{padding:0 12px}.rm-n:not([hidden]){font-size:15px;gap:6px}}
 @media(max-height:560px) and (min-width:901px){.rm-w{grid-template-rows:52px minmax(0,1fr)}}
+/* 크게 본 채로: 좁은 화면에서도 단추 넷이 한 줄에 들어가게 */
+@media(max-width:560px){.rm.zoom .rm-bar{gap:8px}.rm.zoom .rm-nv{gap:4px;margin-right:0}.rm.zoom :is(.rm-less,.rm-c){font-size:15px;gap:7px}}
+@media(max-width:374px){.rm.zoom .rm-nv .yn{min-width:0}.rm.zoom .rm-nv .yn [aria-hidden]{display:none}}

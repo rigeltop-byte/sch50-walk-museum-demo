@@ -44,17 +44,17 @@
 <script src="js/record-modal.js"></script>
 <script>
 (function(){
+if(U.param('m')==='map'){location.replace(U.to.campus());return}   /* 준비 화면이던 때의 주소 */
 var T=U.to,A=['순천향기록관',T.archive(),'gate_1979'],S5=['50개 이야기','stories.html','village_1978'],H=['연혁','history.html','plan'],L=['순천향을 이끈 사람들','leaders.html','portrait_seo'];
 function st(n){var s=U.story(n);return [s.title,T.story(n),s.photo]}
 var M={
 founding:['순천향 50년','건학이념과 설립',[['설립자 서석조',T.leader('seo-seokjo'),'portrait_seo'],st(2),['1978년 연혁',T.year(1978),'ceremony_1978']]],
 edu:['순천향 50년','교육·연구·봉사',[st(26),S5,H]],
-shine:['순천향사람들','순천향을 빛낸 사람들',[L,S5,A]],
-life:['순천향사람들','학생생활',[st(6),['기록관 사진',T.archive('','사진'),'spring_2026'],['축하 메시지','home.html#message','night_2022']]],
-map:['캠퍼스 역사투어','캠퍼스 지도',[['개교 초 캠퍼스 조감도',T.record('plan'),'plan'],['아산캠퍼스 항공 전경',T.record('campus_2023'),'campus_2023'],['연혁','history.html','gate_1979']]],
+shine:['순천향 사람들','순천향을 빛낸 사람들',[L,S5,A]],
+life:['순천향 사람들','학생생활',[st(6),['기록관 사진',T.archive('','사진'),'spring_2026'],['축하 메시지','home.html#message','night_2022']]],
 thennow:['캠퍼스 역사투어','과거와 현재',[['대학 정문',T.record('gate_1979'),'gate_1979'],['정문과 벚꽃 핀 캠퍼스',T.record('main_gate'),'main_gate'],st(5)]],
 greeting:['50주년 기념','인사말·축사',[['축하 메시지','home.html#message','night_2022'],L,H]],
-vision:['50주년 기념','기념사업과 비전',[st(45),['50년사 ebook','home.html#ebook','ceremony_1978'],['축하 메시지','home.html#message','night_2022']]],
+vision:['50주년 기념','기념사업과 비전',[st(45),['50년사 e-Book','home.html#ebook','ceremony_1978'],['축하 메시지','home.html#message','night_2022']]],
 privacy:['','개인정보 처리방침',[['이용 안내','guide.html','library_front'],H,A]]
 };
 var m=U.own(M,U.param('m'))||['','준비 중인 화면',[S5,H,A]];
@@ -62,7 +62,5 @@ U.$('.sn-g').textContent=m[0];U.$('h1').textContent=m[1];document.title=m[1]+' |
 U.$('.dr').insertAdjacentHTML('beforeend',m[2].map(function(d){return '<a class="lit-card" href="'+d[1]+'">'+U.photo(d[2],{lit:true,ratio:'auto',alt:'',sizes:'(max-width:760px) 100vw, 24vw',eager:true})+'<b>'+U.esc(d[0])+'</b><u aria-hidden="true"></u></a>'}).join(''));
 })();
 </script>
-<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
-<div class="sch-draft" role="note">제안용 시안 · 공식 사이트 아님</div>
 </body>
 </html>

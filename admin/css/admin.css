@@ -638,3 +638,21 @@ body[data-page=bulk]{min-width:0}
  .rs .sky{overflow-x:auto}
  .rs.mo .side nav,.rs.mo .side .out{display:block}
 }
+
+/* 지금 방문자에게 보이는 상태, 이름 목록 (2026-12-26) */
+.pubx{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line-2);background:var(--face);padding:11px 14px;margin:0 0 20px}
+.pubx>span:first-child{display:flex;gap:10px;flex:1 1 200px;min-width:0}
+.pubx b{font-weight:600}.pubx svg{width:16px;height:16px;flex:none;margin-top:4px;color:var(--dim)}
+.pubx.on{border-color:var(--accent)}.pubx.on svg{color:var(--accent)}
+.pubx.down{border-color:#e0a3a4;background:var(--back-s)}.pubx.down svg{color:var(--back)}
+.pubx .b{margin-left:auto}
+.nlb{float:right;margin-top:-28px}
+.nlr{border-top:1px solid var(--line-2);padding:14px 0 16px}
+.nlr h3{display:flex;align-items:baseline;gap:12px;font-size:var(--t4)}.nlr h3 small{font-size:var(--t5);font-weight:400;color:var(--dim)}.nlr h3 .t{margin-left:auto;flex:none}
+.nlr table{margin-top:6px}.nlr td,.nlr th{padding:4px 8px 4px 0;border:0}.nlr tbody tr:hover{background:none}
+.odr b{display:inline-block;width:26px;font-weight:600}.odr .ic+.ic{margin-left:4px}
+.det td input[type=text]{min-height:36px;padding:4px 10px}
+.got .okk{display:inline-block;width:15px;height:15px;margin-right:6px;vertical-align:-2px;color:var(--accent)}
+.got p{margin-top:4px}
+.ctl .get{flex-wrap:wrap}
+.det>.dim+.pubx{margin-top:14px}

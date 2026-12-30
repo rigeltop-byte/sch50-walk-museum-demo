@@ -1,10 +1,10 @@
-/* 통합검색: 이야기, 연혁, 인물, 기록관 자료를 함께 찾아 종류별로 보여 준다. 주소는 search.html?q=낱말
+/* 검색 화면: 이야기, 연혁, 인물, 장소, 기록관 자료를 함께 찾아 종류별로 보여 준다. 주소는 search.html?q=낱말
    찾는 일은 U.searchAll이 하고, 여기서는 그리기와 찾은 낱말 표시, 더 보기를 맡는다 */
 (function(){
 'use strict';
 var $=U.$,$$=U.$$,esc=U.esc,S=window.SCH,out=$('.se-out'),inp=$('#se-q'),say=$('.se-say'),x=$('.ar-x'),FIRST=6,q='',found,more={},typing=false,timer,wait;
 /* [자료 이름, 화면 이름, 세는 말, 처음 보이는 수] */
-var KIND=[['stories','이야기','편',5],['events','연혁','건',FIRST],['people','인물','명',FIRST],['records','기록관 자료','건',FIRST]];
+var KIND=[['stories','이야기','편',5],['events','연혁','건',FIRST],['people','인물','명',FIRST],['places','장소','곳',FIRST],['records','기록관 자료','건',FIRST]];
 
 /* ---------- 찾은 낱말 표시 ----------
    찾기와 같은 규칙으로 견준다: 띄어쓰기, 대소문자, 문장 부호를 가리지 않고, 다른 이름(S.alias)도 표시한다 */
@@ -39,16 +39,19 @@ var ROW={
     return '<a class="se-ev" href="'+U.to.year(e.year)+'"><time datetime="'+e.date.replace(/\./g,'-')+'">'+mark(e.date)+'</time><span class="se-m"><b>'+mark(e.title)+'</b>'+why([e.date,e.title,e.cat],[['설명',e.desc],['원문',e.text],['관련 인물',names(e.people)],['시대',U.era(e.era).name]])+'</span><span class="se-c">'+mark(e.cat)+'</span></a>'},
   people:function(p){var t=p.terms.map(function(t){return (t.no+' '+t.role).trim()+' '+t.from+'~'+t.to}),b=(p.bio||[]).map(function(b){return ['약력',b.filter(Boolean).join(' ')]});
     return '<a class="se-pe lit-card" href="'+U.to.leader(p.id)+'">'+U.portrait(p.id,{alt:''})+'<span class="se-m"><b>'+mark(p.name)+'</b>'+t.map(function(v){return '<span>'+mark(v)+'</span>'}).join('')+why([p.name].concat(t),[['소개',p.title],['소개',p.line]].concat(b))+'</span></a>'},
+  /* 장소: 건물 이름, 사용승인 연도, 한 줄. 누르면 지도의 그 건물. */
+  places:function(b){
+    return '<a class="se-st" href="'+U.to.campus(b.name)+'"><span class="yn">사용승인 '+b.year+'년</span><span class="se-m"><b>'+mark(b.name)+'</b>'+(b.one?'<span>'+mark(b.one)+'</span>':'')+why([b.name,b.one],[['다른 이름',b.names.slice(1).join(', ')]])+'<span class="vh">지도에서 보기</span></span></a>'},
   records:function(r){
     return '<a class="se-re lit-card" href="'+U.to.record(r.id)+'">'+U.arc.thumb(r,'160px')+'<span class="se-m"><b>'+mark(r.title)+'</b><span><span class="yn">'+mark(U.when(r))+'</span> <span>'+mark(r.type)+'</span></span>'+
-      U.arc.credit(r)+why([r.title,U.when(r),r.type],[['설명',r.desc],['장소',r.place],['장소',r.places.join(', ')],['인물·조직',r.who.join(', ')],['주제어',r.terms.join(', ')],['성과',r.perf.join(', ')],['관련어',r.tags.join(', ')],['내용',(r.card||[]).concat(r.lines||[]).join(', ')],['출처',r.source],['만든 사람',r.creator],['소장처',r.holder]])+(U.arc.tag(r)?'<span class="vh">'+esc(U.arc.tag(r).slice(2))+'</span>':'')+'</span></a>'}
+      U.arc.credit(r)+why([r.title,U.when(r),r.type],[['설명',r.desc],['장소',r.place],['장소',r.places.join(', ')],['인물·조직',r.who.join(', ')],['주제어',r.terms.join(', ')],['성과',r.perf.join(', ')],['관련어',r.tags.join(', ')],['내용',(r.card||[]).concat(r.lines||[]).join(', ')],['출처',U.credit(r)],['만든 사람',r.creator],['소장처',r.holder]])+(U.arc.tag(r)?'<span class="vh">'+esc(U.arc.tag(r).slice(2))+'</span>':'')+'</span></a>'}
 };
 
 /* ---------- 결과 ---------- */
 function section(k){
   var l=found[k[0]],n=l.length;if(!n)return '';
   var on=more[k[0]]||n<=k[3]+1;   /* 하나만 남으면 단추 대신 바로 보인다 */
-  return '<section id="se-'+k[0]+'" aria-labelledby="h-'+k[0]+'"><div class="se-h"><h2 id="h-'+k[0]+'" tabindex="-1">'+k[1]+' <span class="yn">'+n+'</span><span class="vh">'+k[2]+'</span></h2>'+(k[0]==='records'?'<a class="go" href="'+U.to.archive(q)+'">기록관에서 좁혀 보기</a>':'')+'</div><ul class="se-l '+k[0]+'">'+l.map(function(o,i){return '<li'+(on||i<k[3]?'':' hidden')+'>'+ROW[k[0]](o)+'</li>'}).join('')+'</ul>'+
+  return '<section id="se-'+k[0]+'" aria-labelledby="h-'+k[0]+'"><div class="se-h"><h2 id="h-'+k[0]+'" tabindex="-1">'+k[1]+' <span class="yn">'+n+'</span><span class="vh">'+k[2]+'</span></h2>'+(k[0]==='records'?'<a class="go" href="'+U.to.archive(q)+'">기록관에서 좁혀 보기</a>':k[0]==='places'?'<a class="go" href="'+U.to.campus()+'">캠퍼스 지도 보기</a>':'')+'</div><ul class="se-l '+k[0]+'">'+l.map(function(o,i){return '<li'+(on||i<k[3]?'':' hidden')+'>'+ROW[k[0]](o)+'</li>'}).join('')+'</ul>'+
     (on?'':'<button type="button" class="btn se-more" data-k="'+k[0]+'">'+k[1]+' '+(n-k[3])+k[2]+' 더 보기</button>')+'</section>';
 }
 function result(){
@@ -58,7 +61,7 @@ function result(){
 /* 검색어 없이 들어온 화면: 무엇을 찾을 수 있는지 */
 function words(l){return '<ul class="se-try">'+l.map(function(w){return '<li><a class="btn" href="'+U.to.search(w)+'">'+esc(w)+'</a></li>'}).join('')+'</ul>'}
 function first(){
-  var l=[['이야기',S.stories.length+'편','대학의 50년을 제목과 요약, 본문에서 찾습니다.','stories.html','50개 이야기 보기'],['연혁',U.events().length+'건','날짜와 사건, 분류로 찾습니다. 1978년 3월처럼 넣어도 됩니다.','history.html','연혁 보기'],['인물',S.peopleOrder.length+'명','역대 학장과 총장, 이사장을 이름과 직위로 찾습니다.','leaders.html','이끈 사람들 보기'],['기록관 자료',S.records.length+'건','사진과 문서, 간행물을 자료명과 장소, 주제어로 찾습니다.','archive.html','기록관 보기']];
+  var l=[['이야기',S.stories.length+'편','대학의 50년을 제목과 요약, 본문에서 찾습니다.','stories.html','50개 이야기 보기'],['연혁',U.events().length+'건','날짜와 사건, 분류로 찾습니다. 1978년 3월처럼 넣어도 됩니다.','history.html','연혁 보기'],['인물',S.peopleOrder.length+'명','역대 학장과 총장, 이사장을 이름과 직위로 찾습니다.','leaders.html','이끈 사람들 보기'],['장소',S.buildings.length+'곳','캠퍼스의 건물을 이름'+(window.SCH_CAMPUS_STORY?'과 한 줄 소개로':'으로')+' 찾습니다.',U.to.campus(),'캠퍼스 지도 보기'],['기록관 자료',S.records.length+'건','사진과 문서, 간행물을 자료명과 장소, 주제어로 찾습니다.','archive.html','기록관 보기']];
   return '<div class="se-first"><section><h2 class="t-h3">이런 낱말로 찾아보세요</h2>'+words(['도서관','입학식','서석조','순천향병원','종합대학','1978년'])+'</section><section><h2 class="t-h3">함께 찾는 것</h2><dl>'+l.map(function(r){return '<div><dt>'+r[0]+' <span class="yn">'+r[1]+'</span></dt><dd><span>'+r[2]+'</span><a class="go" href="'+r[3]+'">'+r[4]+'</a></dd></div>'}).join('')+'</dl></section></div>';
 }
 /* 결과가 없을 때: 낱말을 나누거나 줄여서 결과가 나오는 것을 세 개까지 권한다 */
@@ -82,8 +85,9 @@ function empty(){
 function draw(){
   found=U.searchAll(q);setKeys();x.hidden=!inp.value;
   out.innerHTML=!q?first():found.total?result():empty();
-  document.title=(q?'‘'+q+'’ 검색 결과 | ':'')+'통합검색 | 순천향대학교 50주년 디지털 역사관';
+  document.title=(q?'‘'+q+'’ 검색 결과 | ':'')+'검색 | 순천향대학교 50주년 디지털 역사관';
 }
+U.recordList=function(){return found?found.records.map(function(r){return r.id}):[]};   /* 자료 창의 이전·다음 순서 */
 function tell(){clearTimeout(wait);wait=setTimeout(function(){say.textContent=!q?'':found.total?'검색 결과 '+found.total+'건. '+KIND.filter(function(k){return found[k[0]].length}).map(function(k){return k[1]+' '+found[k[0]].length+k[2]}).join(', '):'맞는 내용이 없습니다.'},400)}
 
 /* ---------- 주소 ---------- */

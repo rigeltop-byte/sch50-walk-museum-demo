@@ -4,7 +4,7 @@
 const {$,$$,esc,S,ROLE,rec}=A;
 const DAY=864e5,END=Date.UTC(2026,11,23),YEAR=Date.UTC(2026,0,1);
 const PER={7:'최근 7일',30:'최근 30일',90:'최근 90일',365:'최근 12개월'},UNIT={day:'일별',month:'월별'};
-const KEYS=['v','r','s','q','d'],NAME={v:'방문',r:'자료 열람',s:'이야기 열람',q:'검색',d:'내려받기'};
+const KEYS=['v','r','s','q','d'],NAME={v:'방문',r:'자료 열람',s:'이야기 열람',q:'검색',d:'내려받기',z:'결과 없던 검색'},ALL=['v','r','s','q','z','d'];
 const W='일월화수목금토',p2=n=>String(n).padStart(2,'0'),n=x=>x.toLocaleString('ko-KR');
 const dt=t=>{const d=new Date(t);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:d.getUTCDay()}};
 const ymd=t=>{const d=dt(t);return d.y+'.'+p2(d.m)+'.'+p2(d.d)},long=t=>{const d=dt(t);return d.m+'월 '+d.d+'일'};
@@ -16,6 +16,8 @@ function rnd(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);
 const HEAVY={ceremony_1978:9,library_front:6,plan:7,hospital_1974:6.5,gate_1979:5.5,campus_2023:5,graduates_1st:4.6,cherry_road:4.2,reservoir_1978:3.9,doc_library_1970s:3.4,degree_1963:3,metaverse_2022:3.6,village_1978:2.8,pub_medical_2014:2.4};
 const LIKED={1:8,2:9,5:7.5,3:6,4:6.6,27:5.6,12:4.4,26:4.8,33:3.6,45:4,50:3.2,20:3};
 const RECS=D.recs.filter(r=>r.vs==='open').map(r=>[r.id,HEAVY[r.id]||.7+rnd('r'+r.id)]);
+/* 내려받기는 허락한 자료에서만 나온다 */
+const DOWN=RECS.filter(r=>rec(r[0]).dl);
 const STYS=D.stories.map(s=>[s[0],LIKED[s[0]]||.6+rnd('s'+s[0])]);
 const WORDS=[['도서관',10],['서석조',8.4],['입학식',7.4],['의과대학',6.6],['순천향병원',5.6],['벚꽃',4.9],['조감도',4],['기숙사',3.6],['총장',3.3],['글로컬',3],['메타버스',2.7],['정문',2.4],['영어마을',1.9],['봉사',1.8],['창업',1.6],['몽골',1.6,.3],['졸업앨범',2.6],['교가',2.2],['응원가',1.9,.5],['체육대회',2,.65],['학생증',2.2,.75]];
 /* 결과 건수: 올라와 있는 자료, 이야기, 연혁, 인물(역대 학장, 총장, 이사장)에서 실제로 센다 */
@@ -37,19 +39,21 @@ for(let t=YEAR;t<=END;t+=DAY){
  x.v=Math.round(168*MONTH[d.m-1]*WEEK[d.w]*(.86+.28*rnd('v'+k)));
  x.r=Math.round(x.v*(1.75+.5*rnd('r'+k)));x.s=Math.round(x.v*(.8+.3*rnd('s'+k)));
  x.q=Math.round(x.v*(.42+.16*rnd('q'+k)));x.d=Math.round(x.r*(.05+.03*rnd('d'+k)));
- x.R=split(x.r,RECS,'R'+k);x.S=split(x.s,STYS,'S'+k);x.Q=split(x.q,WORDS,'Q'+k);DAYS.push(x)}
+ x.R=split(x.r,RECS,'R'+k);x.S=split(x.s,STYS,'S'+k);x.Q=split(x.q,WORDS,'Q'+k);x.D=split(x.d,DOWN,'D'+k);DAYS.push(x)}
+/* 하루마다 결과 없이 끝난 검색 */
+DAYS.forEach(x=>x.z=WORDS.reduce((a,w,i)=>a+(HIT[w[0]]?0:x.Q[i]),0));
 
 const V=S.stats=Object.assign({p:30,u:'day'},S.stats);if(!PER[V.p])V.p=30;if(!UNIT[V.u])V.u='day';
 const add=(l,k)=>l.reduce((a,x)=>a+x[k],0),addAt=(l,k,i)=>l.reduce((a,x)=>a+x[k][i],0);
 let M;
 function model(){
  const l=V.p==365?DAYS:DAYS.slice(-V.p),m={l,a:l[0].t,b:END,tot:{}};
- KEYS.forEach(k=>m.tot[k]=add(l,k));
+ KEYS.concat('z').forEach(k=>m.tot[k]=add(l,k));
  if(V.u==='day')m.pts=l.map(x=>{const d=dt(x.t);return Object.assign({},x,{name:d.m+'월 '+d.d+'일 '+W[d.w]+'요일',cell:p2(d.m)+'.'+p2(d.d)+' '+W[d.w],csv:ymd(x.t).replace(/\./g,'-'),note:''})});
  else{const g={};l.forEach(x=>{const d=dt(x.t);(g[d.y+'.'+p2(d.m)]=g[d.y+'.'+p2(d.m)]||[]).push(x)});
   m.pts=Object.keys(g).map(k=>{const q=g[k],a=dt(q[0].t),b=dt(q[q.length-1].t),last=new Date(Date.UTC(b.y,b.m,0)).getUTCDate(),o={t:q[0].t,name:a.m+'월',cell:k,csv:k.replace('.','-')};
    o.note=a.d===1&&b.d===last?'':a.d===1?b.d+'일까지':b.d===last?a.d+'일부터':a.d+'일~'+b.d+'일';
-   KEYS.forEach(c=>o[c]=add(q,c));return o})}
+   KEYS.concat('z').forEach(c=>o[c]=add(q,c));return o})}
  const rank=(list,k,fn)=>list.map((x,i)=>fn(x[0],addAt(l,k,i),i)).sort((a,b)=>b.c-a.c);
  m.recs=rank(RECS,'R',(id,c)=>({id,c,t:rec(id).t,ty:rec(id).ty}));
  m.stys=rank(STYS,'S',(no,c)=>({no,c,t:D.stories.find(s=>s[0]===no)[1]}));
@@ -112,8 +116,8 @@ function draw(){
  $('#tot').innerHTML=[['방문',T.v],['자료 열람',T.r],['검색 횟수',T.q],['내려받기',T.d]].map(x=>'<div><dt>'+x[0]+'</dt><dd><b>'+n(x[1])+'</b>회<small>하루 평균 '+n(Math.round(x[1]/days))+'회</small></dd></div>').join('');
  $('#ch-d').textContent='막대는 방문, 선은 자료 열람입니다. 그림에 마우스를 올리거나 손가락으로 누르면 그 '+(V.u==='day'?'날':'달')+'의 값이 나옵니다. 키보드로는 좌우 화살표를 씁니다.';
  $('#dh').textContent=V.u==='day'?'날짜':'달';
- $('#rows').innerHTML=M.pts.map(p=>row([p.cell+(p.note?'<small>'+p.note+'</small>':'')].concat(KEYS.map(k=>n(p[k]))))).join('');
- $('#foot').innerHTML=row(['합계'].concat(KEYS.map(k=>n(T[k]))));
+ $('#rows').innerHTML=M.pts.map(p=>row([p.cell+(p.note?'<small>'+p.note+'</small>':'')].concat(ALL.map(k=>n(p[k]))))).join('');
+ $('#foot').innerHTML=row(['합계'].concat(ALL.map(k=>n(T[k]))));
  const a=M.recs.slice(0,10),b=M.stys.slice(0,10),c=M.wrds.slice(0,10),rc=M.wrds.slice(10);
  $('#rec-d').textContent='유형별로는 '+M.types.map(t=>t[0]+' '+n(t[1])+'회').join(', ')+'입니다.';
  $('#rec').innerHTML=a.map(r=>row(['<a class="n" href="item.html?id='+r.id+'">'+esc(r.t)+'</a>',r.ty,n(r.c)])).join('');
@@ -126,7 +130,7 @@ function draw(){
  $('#zr').innerHTML=M.zero.map(r=>row([esc(r.t),n(r.c),ymd(r.last)])).join('');
  $('#zr-f').innerHTML=row(['합계',n(z),'']);
  role();chart()}
-function role(){const o=can();$('#csv').disabled=!o;
+function role(){const o=can();$('#csv').disabled=$('#raw').disabled=!o;
  $('#csv-d').textContent=o?PER[V.p]+'의 '+UNIT[V.u]+' 추이와 자료, 이야기, 검색어 순위를 모두 담습니다.':'내려받기는 '+A.jo(ROLE.approver,'과','와')+' '+A.jo(ROLE.chief,'이','가')+' 할 수 있습니다.'}
 const pick=(k,e,q)=>{const b=e.target.closest('button');if(!b)return;V[k]=k==='p'?+b.dataset.p:b.dataset.u;A.save();draw();$(q+' [aria-pressed=true]').focus();$('#say').textContent=PER[V.p]+', '+UNIT[V.u]+'로 바꾸었습니다. 방문 '+n(M.tot.v)+'회, 자료 열람 '+n(M.tot.r)+'회입니다.'};
 $('#per').onclick=e=>pick('p',e,'#per');$('#unit').onclick=e=>pick('u',e,'#unit');
@@ -134,15 +138,22 @@ $('.now .b').onclick=e=>{e.preventDefault();$('#zero').scrollIntoView({block:'st
 
 /* CSV: 엑셀에서 한글이 깨지지 않게 맨 앞에 BOM을 넣는다 */
 $('#csv').onclick=()=>{if(!can())return;
- const T=M.tot,l=[['시연용 예시 숫자입니다. 실제 방문 기록이 아닙니다.'],['기간',ymd(M.a).replace(/\./g,'-')+'~'+ymd(M.b).replace(/\./g,'-')],['단위',UNIT[V.u]],[],
-  [V.u==='day'?'날짜':'달',...KEYS.map(k=>NAME[k]),'참고'],...M.pts.map(p=>[p.csv,...KEYS.map(k=>p[k]),p.note]),['합계',...KEYS.map(k=>T[k]),''],[],
+ const T=M.tot,l=[['화면 구성을 보여 주는 숫자이며, 실제 방문 기록이 아닙니다.'],['기간',ymd(M.a).replace(/\./g,'-')+'~'+ymd(M.b).replace(/\./g,'-')],['단위',UNIT[V.u]],[],
+  [V.u==='day'?'날짜':'달',...ALL.map(k=>NAME[k]),'참고'],...M.pts.map(p=>[p.csv,...ALL.map(k=>p[k]),p.note]),['합계',...ALL.map(k=>T[k]),''],[],
   ['자료명','유형','열람 수'],...M.recs.map(r=>[r.t,r.ty,r.c]),['합계','',T.r],[],
   ['이야기 제목','열람 수'],...M.stys.map(r=>[r.t,r.c]),['합계',T.s],[],
   ['검색어','횟수','결과 건수'],...M.wrds.concat(M.zero).map(r=>[r.t,r.c,r.h]),['합계',T.q,''],[],
   ['결과가 없던 검색어','횟수','마지막으로 찾은 날'],...M.zero.map(r=>[r.t,r.c,ymd(r.last).replace(/\./g,'-')]),['합계',cnt(M.zero),'']];
  const q=x=>'"'+String(x).replace(/"/g,'""')+'"',a=document.createElement('a'),f='운영통계_예시_'+PER[V.p].replace(' ','')+'_'+UNIT[V.u]+'_20261223.csv';
  a.href=URL.createObjectURL(new Blob(['\ufeff'+l.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=f;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
- A.toast('CSV를 내려받았습니다. 시연용 예시 숫자입니다.')};
+ A.toast('CSV를 내려받았습니다. 실제 방문 기록은 아닙니다.')};
+
+/* 저장하는 모양 그대로: 날짜, 종류, 대상, 횟수, 결과 없던 횟수. 대상은 자료번호, 이야기 번호, 검색어이고 방문은 비운다 */
+$('#raw').onclick=()=>{if(!can())return;const o=[['날짜','종류','대상','횟수','결과 없던 횟수']];
+ M.l.forEach(x=>{const d=ymd(x.t).replace(/\./g,'-');o.push([d,'방문','',x.v,0]);
+  RECS.forEach((r,i)=>x.R[i]&&o.push([d,'자료 열람',rec(r[0]).no,x.R[i],0]));STYS.forEach((r,i)=>x.S[i]&&o.push([d,'이야기 열람',r[0],x.S[i],0]));
+  WORDS.forEach((w,i)=>x.Q[i]&&o.push([d,'검색',w[0],x.Q[i],HIT[w[0]]?0:x.Q[i]]));DOWN.forEach((r,i)=>x.D[i]&&o.push([d,'내려받기',rec(r[0]).no,x.D[i],0]))});
+ A.csv('운영통계_예시_날짜별원본_'+PER[V.p].replace(' ','')+'_20261223.csv',o);A.toast('날짜별 원본 '+n(o.length-1)+'줄을 내려받았습니다. 실제 방문 기록은 아닙니다.')};
 
 /* 좁은 폭에서 메뉴를 접는다. 공용 화면 틀에 이미 있으면 그것을 쓴다 */
 if(!$('.mn')){$('.brand').insertAdjacentHTML('afterend','<button type="button" class="mn" aria-expanded="false">메뉴</button>');$('.mn').onclick=e=>{const o=document.body.classList.toggle('mo');e.target.setAttribute('aria-expanded',o)}}

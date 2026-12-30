@@ -4,8 +4,13 @@
 @font-face{font-family:"Paperlogy B";src:url(../fonts/paperlogy-300.woff2) format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"Paperlogy B";src:url(../fonts/paperlogy-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Paperlogy B";src:url(../fonts/paperlogy-700.woff2) format("woff2");font-weight:700;font-display:swap}
+/* 머리글과 메인 첫 화면만. 필요한 글자만 묶었다(_제작/tools/build_gmarket_subset.py) */
+@font-face{font-family:"SCH Hero";src:url(../fonts/hero-300.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"SCH Hero";src:url(../fonts/hero-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"SCH Hero";src:url(../fonts/hero-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Hanja B";src:url(../fonts/hanja-400.woff2) format("woff2");font-weight:300 700;font-display:swap}
 :root{--bg:#070b14;--ink:#e8eef8;--dim:#9aa8be;--lamp:#6fa3f5;--deep:#26539c;--far:#1d2a44;--num:"Geist B",sans-serif;--ko:"Paperlogy B","Hanja B","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--pad:clamp(20px,3.4vw,56px);--bar:76px;
+--hero:"SCH Hero",var(--ko);--sky:#4aa1e6;--pill:#1c2c3c;   /* 머리글과 첫 화면: 글꼴, 밝은 파랑, 알약 단추 바탕 */
 /* 상세 화면이 함께 쓰는 값 */
 --soft:#c3cee0;--line:#24324f;--line2:#3b4d75;--pane:#0c1424;
 --t-hero:clamp(44px,8.2vw,132px);--t-h1:clamp(36px,4.6vw,72px);--t-h2:clamp(27px,3.05vw,46px);--t-h3:clamp(20px,1.7vw,25px);--t-read:clamp(17px,1.25vw,19px);--t-body:17px;--t-small:14px;
@@ -39,10 +44,10 @@ h1,h2,h3{font-weight:700;line-height:1.28;letter-spacing:-.015em;text-wrap:balan
 .top::after{background:linear-gradient(var(--bg) calc(100% - 24px),transparent)}
 .clear .top::after{opacity:0}
 .top>*{pointer-events:auto}
-/* 로고는 흰 조각 위에 대학 파랑 그대로. 제목은 로고 글자와 같은 밑줄에 놓는다 */
+/* 로고는 어두운 바탕에 흰색 그대로. 제목은 로고 글자와 같은 밑줄에 놓는다 */
 .brand{display:flex;align-items:baseline;gap:14px;min-width:0;padding-block:8px;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1}
-.brand-l{display:inline-block;flex:none;background:#fff;padding:11px 12px;font-size:0;line-height:0}
-.brand-l img{display:inline-block;vertical-align:baseline;width:150px}
+.brand-l{display:inline-block;flex:none;font-size:0;line-height:0}
+.brand-l img{display:inline-block;vertical-align:baseline;width:164px}
 .brand-t{white-space:nowrap}
 .top-r{display:flex;flex:none;gap:10px}
 .top-r button{min-width:56px;min-height:48px;font-weight:700;font-size:17px;text-align:right;padding-top:7px}   /* 글자 밑줄을 제목과 맞춘다 */
@@ -104,14 +109,14 @@ dialog[open]{animation:lamp .35s ease-out}
 
 @media(max-width:760px){
 :root{--bar:72px;--top:60px}
-.top{height:60px}.top-r button{padding-top:2px}.brand-l{padding:9px 9px}.brand-l img{width:116px}.brand{gap:10px;font-size:14px}
+.top{height:60px}.top-r button{padding-top:2px}.brand{padding-block:14px}.brand-l img{width:128px}.brand{gap:10px;font-size:14px}
 .menu-list>li{grid-template-columns:1fr;gap:2px;padding:12px 0;min-height:0;align-content:start}
 .menu-top{color:var(--ink)}.menu-list ul{gap:0 20px}.menu-list ul a{font-size:17px;min-height:44px}
 .foot{padding:40px var(--pad) 48px;gap:14px}.foot address{line-height:1.6}
 .ruler{padding:0 4px}.r-t{margin:0 8px}.r-in em{display:none}.r-in em.on{display:block;left:0!important}
 .r-in s.mid{display:none}
 }
-@media(max-width:480px){.brand{font-size:12px;gap:8px}.brand-l{padding:8px 7px}.brand-l img{width:96px}.top-r{gap:4px}.top-r button{min-width:44px;font-size:16px}}
+@media(max-width:480px){.brand{font-size:12px;gap:8px}.brand-l img{width:108px}.top-r{gap:4px}.top-r button{min-width:44px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:374px){.top-r{gap:0}.brand-t i{display:block;margin-top:4px}.brand{align-items:last baseline;position:relative;top:-3px}}
 p,li span,figcaption,small{text-wrap:pretty}h1,h2,h3{text-wrap:balance}
@@ -180,7 +185,61 @@ time,.yn{font-family:var(--num);font-weight:500;font-feature-settings:"tnum"}
 .field :is(input,select,textarea){width:100%;min-height:52px;padding:10px 0;font:inherit;font-size:18px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line2);resize:vertical}
 .field :is(input,select,textarea):focus{border-color:var(--lamp);outline:0;box-shadow:0 1px 0 var(--lamp)}
 .field option{background:var(--pane)}
+/* 기증 신청 창. 모든 화면에서 같은 창을 연다(common.js가 넣는다) */
+.gv{width:min(760px,100%);margin:auto;padding:0 clamp(20px,4vw,48px) 44px;background:#0e1728;max-height:100dvh;overflow:auto}
+.gv h2{font-size:32px}
+.gv form{display:grid;gap:24px;margin-top:26px;justify-items:start}
+.gv fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 26px}.gv legend,.gv p>label{font-size:14px;color:var(--dim)}
+.gv fieldset label{display:inline-flex;align-items:center;gap:9px;min-height:48px;font-size:18px}
+.gv input[type=radio]{appearance:none;width:22px;height:22px;flex:none;border:2px solid #6b82ad;border-radius:50%;background:transparent}
+.gv input[type=radio]:checked{border-color:var(--lamp);background:radial-gradient(circle,var(--lamp) 0 5px,transparent 5.8px)}
+.gv p{width:100%}
+.gv :is(input:not([type=radio]),select){width:100%;min-height:58px;font-size:24px;background:linear-gradient(#6b82ad,#6b82ad) 0 100%/100% 1px no-repeat}
+.gv select{min-height:52px;font-size:20px}.gv option{background:#0f1728;color:var(--ink);font-size:16px}
+.gv :is(input:not([type=radio]),select):focus-visible{outline-offset:-2px}
+.gv .gv-o{color:var(--lamp);min-height:28px}.gv .err{display:block;color:var(--lamp);font-size:16px;margin-top:6px}
+@media(max-width:1000px){.gv .send{justify-self:stretch}}
 .toast{position:fixed;inset:auto auto 32px 50%;z-index:80;transform:translate(-50%,20px);max-width:calc(100vw - 40px);padding:14px 22px;background:var(--ink);color:var(--bg);font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;margin:0;border:0}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media print{:root{--bg:#fff;--ink:#111;--dim:#555;--soft:#333;--line:#ccc;--line2:#999;--pane:#fff;--lamp:#26539c}.top,.foot,.toast,.skip,dialog{display:none!important}.page{padding-top:0}.lit>img:first-child{filter:none}}
 @media(prefers-reduced-motion:reduce){.go:hover::after{transform:none}}
+
+/* ============ 머리글: 대메뉴 다섯과 「검색」 「e-Book」. 폭 1000 이상에서만. 좁은 화면은 「검색」과 「메뉴」 ============ */
+.nav,.top-e{display:none}
+@media(min-width:1000px){
+/* --np 대메뉴 한 칸의 폭, --hf 메뉴 글자 크기 */
+.top{--np:min(10vw + 12px,55.5px + 6.98vw,190px);--hf:clamp(15px,9.3px + .4656vw,18.24px);font-family:var(--hero);font-weight:500;color:#fff}
+.top.on{pointer-events:auto}
+.top.on::before{opacity:0}html .top.on::after{inset:0;opacity:1;background:var(--pane)}
+.brand{flex:none;align-items:last baseline;gap:clamp(12px,1.72vw,33px);padding-block:0;font-weight:500;font-size:clamp(14px,1.1875vw,22.8px);letter-spacing:-.035em}
+.brand-l img{width:clamp(146px,11.4vw,219px)}.brand-t{position:relative;top:-.26em}
+.top-r{gap:clamp(8px,.6vw,12px);padding-top:5px}.top-m{display:none}
+.top-r>:is(button,a){display:inline-flex;align-items:center;justify-content:center;min-width:clamp(70px,5.05vw,97px);min-height:41px;padding:3px 12px 0;border-radius:99px;background:var(--pill);font-weight:500;font-size:var(--hf);letter-spacing:-.03em;text-align:center;transition:background .2s}
+.top-r>.top-m{display:none}
+.top-r>:is(button,a):hover{color:#fff;background:#2b5f8c}
+/* 닫혀 있을 때는 대메뉴 글자만 누름을 받는다. 머리글의 빈 곳은 아래 내용(캠퍼스 지도 등)으로 지나간다 */
+.nav{display:flex;flex:1;justify-content:center;align-self:stretch;padding-left:1.25vw;pointer-events:none}
+.nav>ul>li,.top:is(.on,.hush) .nav{pointer-events:auto}
+.nav>ul{display:grid;grid-template-columns:repeat(5,var(--np));--l:linear-gradient(rgb(255 255 255/.8),rgb(255 255 255/.8));background-image:var(--l),var(--l),var(--l),var(--l);background-position:20% calc(50% + 7px),40% calc(50% + 7px),60% calc(50% + 7px),80% calc(50% + 7px);background-size:1px 17px;background-repeat:no-repeat}
+/* 칸 안에서 대메뉴 글자는 가운데, 하위 메뉴는 그 글자의 왼쪽 끝에 맞춘다 */
+.nav>ul>li{position:relative;justify-self:center;height:100%}
+.nav-b{display:flex;align-items:center;height:100%;min-width:44px;padding-top:16px;font-size:var(--hf);font-weight:500;letter-spacing:-.03em;white-space:nowrap}
+.nav-b span{padding:6px 0 5px;line-height:1.2;background:linear-gradient(var(--sky),var(--sky)) 0 100%/0 2px no-repeat}
+.nav .cur>.nav-b span{background-size:100% 2px}
+.nav-b:hover,.nav>ul>li:hover>.nav-b{color:var(--sky)}
+.top :focus-visible{outline-color:#fff}
+.nav-b:focus-visible{outline:0}.nav-b:focus-visible span{outline:2px solid #fff;outline-offset:5px}
+/* 펼친 판: 머리글 바로 아래 화면 폭 전체. 높이(--ph)는 가장 긴 묶음에 맞춰 common.js가 적는다 */
+.nav::before{content:"";display:none;position:absolute;inset:100% 0 auto;height:var(--ph);background:var(--pane);border-block:1px solid var(--line2);box-shadow:0 26px 40px rgb(3 5 10/.45)}
+.nav-p{display:none;position:absolute;top:100%;left:0;width:calc(var(--np) - 12px);padding:16px 0 26px}
+.top.on .nav::before,.top.on .nav-p{display:block;animation:lamp .16s ease-out}
+.nav-p a{display:flex;align-items:center;min-height:44px;padding:5px 0 2px;font-size:clamp(15px,9px + .4167vw,17px);line-height:1.35;letter-spacing:-.03em;color:#dfe7f3}
+.nav-p i{white-space:nowrap}
+.nav-p a:hover{color:var(--sky);text-decoration:underline;text-underline-offset:6px}
+.nav-p a:focus-visible{outline-offset:2px}
+.nav-p [aria-current]{color:var(--sky)}
+}
+/* 받은 디자인보다 좁으면 이름이 긴 「순천향 사람들」 칸을 조금 넓혀 옆 묶음과 떼어 놓는다 */
+@media(min-width:1000px) and (max-width:1700px){.nav>ul{grid-template-columns:calc(var(--np)*.98) calc(var(--np)*1.12) calc(var(--np)*.98) calc(var(--np)*.94) calc(var(--np)*.98);background-position:19.6% calc(50% + 7px),42% calc(50% + 7px),61.6% calc(50% + 7px),80.4% calc(50% + 7px)}}
+/* 1000~1240: 이름을 두 줄로 접어 자리를 낸다 */
+@media(min-width:1000px) and (max-width:1240px){.top{--hf:clamp(14.5px,11.8px + .27vw,15.1px)}.top-r>:is(button,a){min-width:64px;padding-inline:8px}.brand{align-items:center;gap:10px;font-size:13px}.brand-l img{width:clamp(132px,13.2vw,150px)}.brand-t{top:.1em}.brand-t i{display:block}.brand-t i+i{margin-top:4px}}

@@ -16,20 +16,17 @@
 <body class="p-home">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <a class="skip" href="#find">연도 걷기를 건너뛰고 입학 연도 찾기로</a>
-<nav class="here" aria-label="이 화면의 구간"><ol>
-<li><a href="#intro" aria-current="true">처음</a></li><li><a href="#walk">걷는 연혁<span class="here-e"></span></a></li><li><a href="#find">입학 연도</a></li><li><a href="#stories">50개 이야기</a></li><li><a href="#records">기록관</a></li><li><a href="#message">축하 메시지</a></li><li><a href="#give">사료 기증</a></li><li><a href="#y2028">50주년</a></li></ol></nav>
 <main id="main">
 
 <section class="intro" id="intro" aria-labelledby="it-h">
-<div class="it-im"><img src="img/o/night_2022.webp" srcset="img/o/night_2022-s.webp 800w, img/o/night_2022.webp 2000w" sizes="(max-width:1000px) 200vw, 115vw" width="2000" height="1206" alt="봄밤의 순천향대학교 캠퍼스. 창마다 불이 켜진 건물들 앞에 벚꽃이 피어 있다." fetchpriority="high"></div>
-<div class="it">
-<h1 id="it-h">순천향 <b>50년</b>을 <br>걸어서 봅니다</h1>
-<div class="it-l"><p>1978년 첫 입학식부터 2028년 50주년까지, 연도를 따라 걸으며 보는 디지털 역사관입니다.</p>
-<a class="it-dn" href="#walk">1978년부터 걷기</a></div>
-<div class="it-r"><form class="it-f" role="search" action="search.html"><label for="iq">이야기, 연혁, 인물, 기록관 자료에서 찾기</label><div><input id="iq" name="q" type="search" autocomplete="off" placeholder="예: 도서관"><button type="submit">찾기</button></div></form>
-<div class="it-w"><p id="it-w">바로 찾기</p><ul aria-labelledby="it-w"></ul></div></div>
+<div class="it-im"><img src="img/o/campus_2023.webp" width="900" height="600" alt="숲으로 둘러싸인 아산캠퍼스를 하늘에서 내려다본 모습" fetchpriority="high"></div><span class="it-bl" aria-hidden="true"></span>
+<div class="it"><span class="it-arc" aria-hidden="true"></span>
+<ul class="it-y" aria-label="연도로 가기"><li class="y0"><a href="#1978" data-year="1978" aria-label="1978년으로 가기"><b>1978</b></a></li><li class="y1"><a href="#1979" data-year="1979" aria-label="1979년으로 가기"><b>1979</b></a></li><li class="y2"><a href="#1980" data-year="1980" aria-label="1980년으로 가기"><b>1980</b></a></li><li class="y3"><a href="#1990" data-year="1990" aria-label="1990년으로 가기"><b>1990</b></a></li><li class="ym3"><a href="#2023" data-year="2023" aria-label="2023년으로 가기"><b>2023</b></a></li><li class="ym2"><a href="#2026" data-year="2026" aria-label="2026년으로 가기"><b>2026</b></a></li><li class="ym1"><a href="#2028" data-year="2028" aria-label="2028년으로 가기"><b>2028</b></a></li></ul>
+<p class="it-s">순천향대학교 건학 50주년</p>
+<h1 id="it-h"><span>앎을 넘어 <b>삶으로</b>,</span> <span><b>50년을 넘어</b> 100년으로</span></h1>
+<form class="it-f" role="search" action="search.html"><label class="vh" for="iq">이야기, 연혁, 인물, 기록관 자료에서 찾기</label><input id="iq" name="q" type="search" autocomplete="off" placeholder="예: 도서관"><button type="submit">검색</button></form>
+<a class="it-dn" href="#walk">1978년부터 걷기<svg viewBox="0 0 30 18" aria-hidden="true"><path d="m3 3 12 12L27 3"/></svg></a>
 </div>
-<p class="it-c" data-rec="night_2022"></p>
 </section>
 
 <section class="walk" id="walk" aria-label="1978년에서 2028년까지 걷기"><div class="stage">
@@ -76,7 +73,7 @@
 <p class="copy"><b>건학 50주년</b>을 준비합니다.</p></div><div class="say"></div></div>
 </div>
 
-<div class="ruler" hidden><button type="button" class="r-b" data-step="-1" aria-label="이전 해"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+<div class="ruler" hidden><a class="go r-go" href="campus.html"></a><button type="button" class="r-b" data-step="-1" aria-label="이전 해"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
 <div class="r-t" role="slider" tabindex="0" aria-label="연도" aria-valuemin="1978" aria-valuemax="2028" aria-valuenow="1978" aria-valuetext="1978년"><div class="r-in"></div></div>
 <button type="button" class="r-b" data-step="1" aria-label="다음 해"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
 </div></section>
@@ -86,7 +83,8 @@
 <div class="dial-b"><button type="button" data-d="-10">10년 전</button><button type="button" data-d="-1">1년 전</button><button type="button" data-d="1">1년 뒤</button><button type="button" data-d="10">10년 뒤</button></div>
 <div class="find-o"><div class="find-l"></div>
 <div class="find-r"><p class="fs"><label for="f-dept">학과와 조직</label><select id="f-dept"></select></p><p class="fa" id="a-dept"></p>
-<p class="fs"><label for="f-place">기억나는 건물</label><select id="f-place"></select></p><p class="fa" id="a-place"></p></div></div><p class="vh" id="find-n" role="status"></p>
+<p class="fs"><label for="f-place">기억나는 건물</label><select id="f-place"></select></p><p class="fa" id="a-place"></p></div></div>
+<div class="find-m"><h3>캠퍼스의 시간</h3><p>그해까지 들어선 건물을 3D 지도에서 봅니다.</p><a class="go" href="campus.html"></a></div><p class="vh" id="find-n" role="status"></p>
 </section>
 
 <section class="sec stories" id="stories"><div class="sec-h"><p>대표 이야기 10편</p><h2>순천향 50주년, 50개 이야기</h2><a class="go" href="stories.html">50개 이야기 전편 보러가기</a></div>
@@ -94,25 +92,22 @@
 <div class="rail-b"><button type="button" data-st="-1" aria-label="이전 이야기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button type="button" data-st="1" aria-label="다음 이야기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button><p class="rail-n" aria-hidden="true"></p><span class="rail-t" aria-hidden="true"></span><p class="vh" id="rail-s" role="status"></p></div>
 </section>
 
+<section class="sec cam" id="campus"><div class="sec-h"><p>캠퍼스 역사투어</p><div><h2>캠퍼스의 시간</h2><p class="cam-d">건물이 들어선 순서대로 아산캠퍼스가 자라는 모습을 보여 드립니다.</p></div><a class="go" href="campus.html">캠퍼스 걸어 보기</a></div>
+<img class="cam-im" src="img/campus_home.webp" srcset="img/campus_home-s.webp 900w, img/campus_home.webp 2000w" sizes="(max-width:760px) 160vw, 100vw" width="2000" height="1000" alt="하늘에서 비스듬히 내려다본 순천향대학교 아산캠퍼스 3D 지도. 운동장과 순천향호 사이로 건물들이 서 있고 캠퍼스 둘레는 어둡다." loading="lazy" decoding="async"></section>
+
 <section class="sec records" id="records"><div class="sec-h"><p>순천향기록관</p><h2>최근 등록 자료</h2><div class="rec-b"><button type="button" data-rs="-1" aria-disabled="true">이전</button><button type="button" data-rs="1">다음</button></div></div>
 <ul class="strip" tabindex="0" aria-label="최근 등록 자료 사진"></ul></section>
 
 <section class="sec together" id="message"><div class="sec-h"><p>축하 메시지</p><h2>남겨 주신 한마디가 불빛이 됩니다</h2></div>
 <div class="night"><span class="stars" aria-hidden="true"></span><ul class="msgs" aria-label="축하 메시지. 화살표 키로 하나씩 읽습니다"></ul></div>
 <form class="msg-f" id="leave" novalidate><p><label for="m-t">축하 메시지 60자까지 (필수)</label><input id="m-t" maxlength="60" required autocomplete="off" aria-describedby="m-e"></p><p><label for="m-w">이름(적지 않아도 됩니다)</label><input id="m-w" maxlength="12" autocomplete="name"></p><button type="submit" class="send">메시지 남기기</button>
-<div class="msg-e"><a class="go" href="#give">기록도 기증하기</a><p id="m-e" role="alert"></p><p id="m-n" role="status"></p></div></form>
+<div class="msg-e"><button type="button" class="go" id="give" data-open="give-d" aria-haspopup="dialog">기록도 기증하기</button><p id="m-e" role="alert"></p><p id="m-n" role="status"></p></div></form>
 </section>
-
-<section class="sec give" id="give"><div class="sec-h"><p>사료 기증</p><h2>당신의 이야기를 더해주세요</h2></div><div class="give-w"><p>입학식 사진, 학보, 학생증, 수첩처럼 순천향에서 보낸 시간이 담긴 자료를 받습니다.</p><div class="give-b"><button type="button" class="big" data-open="give-d">사료 기증하기</button><a class="go" href="#leave" data-leave>축하 메시지 남기기</a></div></div></section>
-
-<dialog class="sheet" id="give-d" aria-labelledby="give-h"><div class="dlg-bar"><button type="button" data-close>닫기</button></div><h2 id="give-h">어떤 자료를 가지고 계신가요?</h2>
-<form class="give-f" novalidate><fieldset><legend>자료 종류</legend><label><input type="radio" name="k" value="사진" checked>사진</label><label><input type="radio" name="k" value="문서와 간행물">문서와 간행물</label><label><input type="radio" name="k" value="영상과 음성">영상과 음성</label><label><input type="radio" name="k" value="물건">물건</label></fieldset>
-<p><label for="g-y">대략 몇 년 자료인가요?</label><select id="g-y"></select></p><p><label for="g-p">떠오르는 장소가 있나요?</label><select id="g-p"></select></p><p><label for="g-t">어떤 자료인지 한 줄로 적어 주세요 (필수)</label><input id="g-t" maxlength="60" required autocomplete="off" aria-describedby="g-e"><span class="err" id="g-e" role="alert"></span></p><button type="submit" class="send">기증 신청하기</button><p class="give-o" role="status"></p></form></dialog>
 
 <section class="sec y28" id="y2028"><div class="sec-h"><p>50주년 기념</p><h2>순천향대학교 50주년</h2></div>
 <div class="y28-in"><ul class="y28-l"><li><a class="go" href="soon.html?m=greeting">인사말·축사</a></li><li><a class="go" href="#message">축하 메시지</a></li><li><a class="go" href="soon.html?m=vision">기념사업과 비전</a></li></ul>
 <div class="news"><h3>50주년 소식</h3><ul><li>50주년 기념식 일정 안내</li><li>동문 사진 모으기 안내</li><li>50년사 출간 안내</li></ul></div>
-<div class="ebook" id="ebook"><h3 class="vh">50년사 ebook</h3><div class="bk" aria-hidden="true"><span>순천향대학교<br>50년사</span></div><button type="button" class="send" data-open="book-d">50년사 보러가기</button></div></div></section>
+<div class="ebook" id="ebook"><h3 class="vh">50년사 e-Book</h3><img class="bk" src="img/book50-s.webp" srcset="img/book50-s.webp 800w, img/book50.webp 1600w" sizes="(max-width:760px) 72vw, 350px" width="1600" height="2170" alt="『순천향대학교 50년사』 표지 목업. 흰 표지에 한자 順天鄕과 영문 SCH를 겹쳐 놓았고 1978과 2028이 적혀 있다. 왼쪽으로 검은 책등이 보인다." loading="lazy" decoding="async"><button type="button" class="send" data-open="book-d">50년사 보러가기</button></div></div></section>
 <dialog class="book" id="book-d" aria-label="50년사 차례"><div class="dlg-bar"><button type="button" data-close>닫기</button></div><div class="bk-p" aria-live="polite"></div><div class="bk-b"><button type="button" data-bk="-1">이전 장</button><span class="bk-n"></span><button type="button" data-bk="1">다음 장</button></div></dialog>
 </main>
 <noscript><p class="wrap"><a href="history.html">연혁으로 가기</a></p></noscript>
@@ -120,7 +115,5 @@
 <script src="js/common.js"></script>
 <script src="js/home.js"></script>
 <script src="js/record-modal.js"></script>
-<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
-<div class="sch-draft" role="note">제안용 시안 · 공식 사이트 아님</div>
 </body>
 </html>

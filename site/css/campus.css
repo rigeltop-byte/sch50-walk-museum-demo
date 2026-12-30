@@ -1,0 +1,311 @@
+/* 「캠퍼스의 시간」 3D 캠퍼스 지도. 큰 연도와 연도 자는 메인의 걷는 장면과 같은 생김새다 */
+.cm{padding:0}
+.cm-stage{position:relative;height:100vh;height:100svh;min-height:320px;overflow:hidden;background:var(--bg);isolation:isolate}
+#cm-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+#cm-cv.drag{cursor:grabbing}
+#cm-cv.hit{cursor:pointer}
+.cm-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 글자가 놓이는 왼쪽 아래와 위쪽을 가라앉힌다. 3D 위에서도 대비 4.5:1을 지킨다 */
+.cm-veil{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(rgb(7 11 20/.5),transparent 150px),
+ linear-gradient(transparent 52%,rgb(7 11 20/.62) 82%,rgb(7 11 20/.9)),
+ radial-gradient(130% 100% at 0 100%,rgb(7 11 20/.72),transparent 56%),
+ radial-gradient(140% 120% at 50% 42%,transparent 58%,rgb(7 11 20/.55))}
+.cm-ready #cm-cv{animation:cm-in .7s ease-out}
+@keyframes cm-in{from{opacity:0}}
+
+/* 화면 이름 */
+.cm-head{position:absolute;left:var(--pad);top:calc(var(--top) + 18px);pointer-events:none}
+.cm-head::before{content:"";position:absolute;inset:-14px -44px -16px -28px;z-index:-1;background:rgb(7 11 20/.62);filter:blur(16px)}
+.cm-head h1{font-size:clamp(20px,1.7vw,25px);letter-spacing:-.02em;line-height:1.3;text-shadow:0 0 18px rgb(7 11 20/.9)}
+.cm-head p{font-size:14px;color:var(--soft);text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
+
+/* 오른쪽 위 조작부 */
+.cm-tools{position:absolute;right:var(--pad);top:calc(var(--top) + 14px);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:min(760px,calc(100% - var(--pad)*2 - 200px))}
+.cm-b,.cm-view button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;font-size:15px;font-weight:700;background:rgb(9 15 28/.82);border:1px solid var(--line2);transition:border-color .2s,color .2s,background .2s;white-space:nowrap}
+.cm-b:hover,.cm-view button:hover{border-color:var(--lamp);color:var(--lamp)}
+.cm-b svg{width:16px;height:16px;fill:currentColor}
+.cm-play .i-stop,.cm-play.on .i-play{display:none}.cm-play.on .i-stop{display:inline}
+.cm-play{background:var(--lamp);border-color:var(--lamp);color:var(--bg)}
+.cm-play:hover{background:#9cc0fa;border-color:#9cc0fa;color:var(--bg)}
+.cm-play.on,.cm-play.on:hover{background:rgb(9 15 28/.82);border-color:var(--lamp);color:var(--lamp)}
+.cm-view{display:flex}
+.cm-view button{min-width:46px}
+.cm-view button+button{border-left:0}
+.cm-view button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.cm-view button[aria-disabled=true]{color:#8494ad;cursor:default}
+.cm-view button[aria-disabled=true]:hover{border-color:var(--line2);color:#8494ad}
+.cm-say{position:absolute;right:var(--pad);top:calc(var(--top) + 70px);max-width:min(420px,calc(100% - var(--pad)*2));font-size:14px;line-height:1.55;color:var(--ink);background:rgb(7 11 20/.8);padding:6px 12px;text-align:right}
+.cm-say:empty{display:none}
+/* 입학한 해 입력. 안내 글과 같은 자리에 뜨고, 떠 있는 동안 안내 글은 비킨다 */
+#cm-year.on{border-color:var(--lamp);color:var(--lamp)}
+.cm-ask{position:absolute;right:var(--pad);top:calc(var(--top) + 70px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;max-width:min(420px,calc(100% - var(--pad)*2));padding:8px 8px 8px 16px;background:rgb(12 20 36/.95);border:1px solid var(--line2)}
+.cm-ask label{font-size:15px;color:var(--soft)}
+.cm-ask input{width:76px;min-height:44px;font:500 20px/1 var(--num);color:var(--ink);border-bottom:1px solid var(--line2);outline:0}
+.cm-ask input:focus{border-color:var(--lamp);box-shadow:0 1px 0 var(--lamp)}
+.cm-ask input::placeholder{color:#7688ad;opacity:1;font:400 15px/1 var(--ko)}
+.cm-ask button{min-width:56px;min-height:44px;font-size:15px;font-weight:700}
+.cm-ask button[type=submit]{color:var(--lamp)}
+.cm-ask button:hover{color:var(--lamp)}
+.cm-ask p{flex-basis:100%;padding:6px 8px 4px 0;font-size:14px;line-height:1.55;color:var(--ink)}
+.cm-ask p:empty{display:none}
+.cm-asking .cm-say{display:none}
+
+/* 왼쪽 아래: 연도, 그해 사실 */
+.cm-info{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--bar) + 26px);pointer-events:none;max-width:min(880px,62vw)}
+.cm-info .yr{display:flex;padding-bottom:5px}
+.cm-info .num{font-size:min(13vw,20vh);margin-left:-.04em;text-shadow:0 0 50px rgb(7 11 20/.6)}
+.cm-fact{margin-top:clamp(14px,2.4vh,24px);font-size:clamp(19px,1.75vw,26px);font-weight:700;line-height:1.35;letter-spacing:-.025em;text-shadow:0 0 22px rgb(7 11 20/.9),0 0 6px rgb(7 11 20/.8)}
+.cm-fact b{color:var(--lamp)}
+.cm-new{margin-top:6px;min-height:1.6em;font-size:16px;line-height:1.6;color:var(--ink);text-shadow:0 0 14px var(--bg),0 0 4px var(--bg)}
+.cm-new span{color:var(--soft);margin-right:10px}
+.cm-new:empty{visibility:hidden}
+.cm-new{max-width:min(100%,calc(100vw - 40vw - var(--pad)*2 - 28px))}
+
+/* 건물 이름표. 그해 새로 들어선 건물과 고른 건물, 올린 건물만 */
+.cm-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cm-l{position:absolute;left:0;top:0;display:block;padding:3px 9px 4px;font-size:13px;line-height:1.35;font-weight:700;color:#fff;background:rgb(7 11 20/.84);white-space:nowrap;will-change:transform}
+.cm-l::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:var(--stem,14px);background:var(--lamp)}
+.cm-l i{font:500 12px/1 var(--num);color:var(--soft);margin-left:7px}
+.cm-l.new{box-shadow:inset 0 -2px var(--lamp)}
+.cm-l.sel,.cm-l.tell{background:var(--lamp);color:var(--bg)}.cm-l.sel i,.cm-l.tell i{color:#12213d}
+.cm-l.tell{z-index:1}
+.cm-l.poi{font-weight:400;font-size:12px;color:#d5dfef;background:rgb(7 11 20/.62)}
+.cm-l.poi::after{display:none}
+.cm-l.nm{font-weight:500;font-size:12px;padding:1px 6px 2px;color:#eef3fb;background:rgb(7 11 20/.6)}
+.cm-l.nm::after{display:none}
+/* 이야기가 있는 시설의 이름표는 누를 수 있다 */
+.cm-l.poi.has{color:#fff;box-shadow:inset 0 -1px rgb(111 163 245/.75)}
+.cm-l.poi.hov{background:rgb(7 11 20/.88);box-shadow:inset 0 -1px var(--lamp)}
+.cm-l.poi.sel{background:var(--lamp);color:var(--bg);box-shadow:none}
+
+/* 건물 카드. 사진이 있는 건물은 조금 넓다 */
+.cm-stage{--cc:372px}.cm-has-ph{--cc:420px}
+.cm-card{position:absolute;right:var(--pad);top:calc(var(--top) + 76px);width:min(var(--cc),calc(100vw - var(--pad)*2));max-height:calc(100% - var(--top) - var(--bar) - 150px);display:flex;flex-direction:column;overflow:hidden;background:rgb(12 20 36/.95);border:1px solid var(--line2);box-shadow:0 18px 60px rgb(3 5 10/.55)}
+.cm-card[hidden]{display:none}
+.cm-card:focus{outline:0}
+/* 제목과 닫기는 고정, 그 아래만 스크롤 */
+.cm-ch{flex:none;position:relative;padding:22px 24px 14px;border-bottom:1px solid var(--line)}
+.cm-cb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 24px 20px}
+.cm-cb:focus-visible{outline-offset:-3px}
+.cm-cb>:first-child{margin-top:0}
+.cm-card.cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgb(12 20 36/0),rgb(12 20 36/.96));pointer-events:none}
+.cm-card h2{font-size:clamp(24px,2vw,30px);letter-spacing:-.03em;line-height:1.2;padding-right:56px}
+.cm-card .cm-x{position:absolute;right:8px;top:8px;min-width:56px;min-height:44px;font-weight:700;font-size:15px}
+.cm-card .cm-x:hover{color:var(--lamp)}
+.cm-card .info{gap:6px 20px;font-size:16px}
+.cm-card .info dt{font-size:14px;line-height:1.9}
+.cm-card h3{margin-top:18px;font-size:14px;font-weight:400;color:var(--dim)}
+.cm-card ul{margin-top:2px}
+.cm-card li a{display:flex;gap:12px;align-items:baseline;min-height:44px;padding:9px 0;line-height:1.45;border-bottom:1px solid var(--line)}
+.cm-card li a:hover{color:var(--lamp)}
+.cm-card li time{flex:none;font-size:14px;color:var(--soft)}
+.cm-card .go{margin-top:10px}
+.cm-card .cm-y{margin-top:12px}
+.cm-card .cm-y button{min-height:44px;font-weight:700;color:var(--ink);background:linear-gradient(var(--lamp),var(--lamp)) 0 82%/100% 1px no-repeat}
+.cm-card .cm-y button:hover{color:var(--lamp)}
+/* 건물 사진: 카드 너비를 다 쓰는 한 칸. 제 크기보다 키우지 않는다. 사진이 바뀌어도 칸의 높이는 그대로 */
+.cm-pic{margin:-14px -24px 16px;background:#070b14}
+.cm-cb>.cm-pic:first-child{margin-top:-14px}
+.cm-fr{height:min(251px,36vh);overflow:hidden;display:grid;place-items:center;grid-template:100%/100%}
+.cm-fr img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.cm-pic figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 12px 0 24px;font-size:14px;line-height:1.5;color:var(--soft);background:rgb(12 20 36);border-bottom:1px solid var(--line)}
+.cm-pn{display:flex;align-items:center;flex:none}
+.cm-pn i{font-size:14px;min-width:3em;text-align:center}
+.cm-pn button{width:44px;height:44px;display:grid;place-items:center}
+.cm-pn button:hover{color:var(--lamp)}
+.cm-pn button[aria-disabled=true]{color:#5a6a88;cursor:default}
+.cm-pn button:focus-visible{outline-offset:-4px}
+.cm-pn svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* 건물 이야기: 한 줄, 걸어온 길(연도 숫자와 가는 세로선), 이름 */
+.cm-one{margin-top:14px;font-size:16px;line-height:1.6}
+.cm-card h3 small{margin-left:10px;font-size:12px;color:var(--dim);opacity:.8;white-space:nowrap}
+.cm-path{margin-top:6px}
+.cm-path li{display:grid;grid-template-columns:70px 1fr}
+.cm-path li[hidden]{display:none}
+.cm-path .y{display:block;align-self:start;min-height:44px;padding:9px 0;text-align:left;color:var(--soft)}
+.cm-path .y b{font:500 15px/1.6 "Geist B","Paperlogy B",sans-serif;letter-spacing:0;white-space:nowrap}
+.cm-path .y.long b{font-size:12.5px;line-height:1.92}
+/* 윗줄과 날짜가 같은 줄: 날짜를 다시 쓰지 않고 바짝 붙인다 */
+.cm-path .same .y{min-height:0;padding:0}
+.cm-path li.same p{padding-top:0}
+.cm-path button.y{color:var(--ink)}
+.cm-path button.y:hover b,.cm-path .y.on b{color:var(--lamp)}
+.cm-path button.y:focus-visible{outline-offset:-2px}
+.cm-path li p{padding:9px 0 9px 14px;border-left:1px solid var(--line2);font-size:15px;line-height:1.6}
+.cm-more button{min-height:44px;min-width:64px;margin-left:70px;padding:0 14px;text-align:left;font-size:14px;font-weight:700;color:var(--soft)}
+.cm-more button:hover{color:var(--lamp)}
+.cm-more i{margin-left:6px;font-weight:400;font-size:12px;color:var(--dim)}
+.cm-nm{margin-top:4px;font-size:15px;line-height:1.6}
+
+/* 건물 이야기(내레이션) 판. 건물 카드와 같은 자리, 같은 폭. 위에서 아래로 한 줄씩 늘어난다. 단추는 맨 위에 두어 글이 늘어도 움직이지 않는다 */
+.cm-narr{position:absolute;right:var(--pad);top:calc(var(--top) + 76px);width:min(var(--cc),calc(100vw - var(--pad)*2));max-height:calc(100% - var(--top) - var(--bar) - 150px);display:flex;flex-direction:column;overflow:hidden;background:rgb(12 20 36/.93);border:1px solid var(--line2);box-shadow:0 18px 60px rgb(3 5 10/.45)}
+.nh{flex:none;display:flex;align-items:center;padding:6px 14px 0 24px}
+.nc{flex:1;font:500 15px/1.4 var(--ko);color:var(--soft);white-space:nowrap}
+.nc .yn{margin-left:8px}
+.nh button{min-width:44px;min-height:44px;padding:0 10px;font-size:15px;font-weight:700;white-space:nowrap}
+.nh button:hover{color:var(--lamp)}
+.nh button:focus-visible{outline-offset:-3px}
+.nh button[aria-disabled=true]{color:#8494ad;cursor:default}
+.nb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 24px 24px}
+.nb:focus-visible{outline-offset:-3px}
+.nb h2{font-size:17px;font-weight:700;line-height:1.5;letter-spacing:-.01em;color:var(--lamp)}
+.nl p{margin-top:8px;font-size:17px;line-height:1.6;color:var(--ink);word-break:keep-all;text-wrap:balance;transition:color .5s}
+.nl .t{margin:2px 0 14px;font-size:clamp(23px,1.8vw,27px);font-weight:700;line-height:1.35;letter-spacing:-.03em;text-wrap:balance}
+.nl .past:not(.t){color:#93a1b9}
+.nl .wait{display:none}
+.nl .now{animation:cm-line .55s ease-out}
+@keyframes cm-line{from{opacity:0;transform:translateY(6px)}}
+.cm-narr.cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(rgb(12 20 36/0),rgb(12 20 36/.96));pointer-events:none}
+/* 이야기하는 동안에는 새 건물이 설 자리를 넓힌다: 사실 안내는 잠깐 보였다 사라지고(좁은 화면과 같게), 큰 연도 덩어리는 글이 있는 만큼만 자리를 차지한다 */
+:root:not(.cm-no3d) .cm-has-narr .cm-say:not(.show){display:none}
+.cm-has-narr .cm-info{right:auto}
+
+/* 확대와 축소, 자료 안내 */
+.cm-zoom{position:absolute;right:var(--pad);bottom:calc(var(--bar) + 58px);display:grid}
+.cm-zoom button{width:44px;height:44px;display:grid;place-items:center;background:rgb(9 15 28/.82);border:1px solid var(--line2)}
+.cm-zoom button+button{border-top:0}
+.cm-zoom button:hover{border-color:var(--lamp);color:var(--lamp)}
+.cm-zoom svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* 카드나 이야기 판이 열리면 확대 단추와 사실 안내는 그 왼쪽으로 비킨다 */
+:is(.cm-has-card,.cm-has-narr) .cm-zoom{right:calc(var(--pad) + min(var(--cc),100vw - var(--pad)*2) + 14px);bottom:auto;top:calc(var(--top) + 124px)}
+:is(.cm-has-card,.cm-has-narr) .cm-say{right:calc(var(--pad) + min(var(--cc),100vw - var(--pad)*2) + 14px);top:calc(var(--top) + 76px);max-width:min(420px,calc(100% - var(--pad)*2 - var(--cc) - 14px))}
+.cm-src{position:absolute;right:var(--pad);bottom:calc(var(--bar) + 4px);line-height:1.5;text-shadow:0 0 10px var(--bg),0 0 3px var(--bg)}
+.cm-src button{min-height:44px;font-weight:700;font-size:14px;color:var(--ink);background:linear-gradient(var(--lamp),var(--lamp)) 0 78%/100% 1px no-repeat}
+.cm-src button:hover{color:var(--lamp)}
+
+/* 연도 자에 더하는 표시: 건물이 들어선 해의 점, 사진이 있는 해의 띠 */
+.cm-stage .ruler{z-index:5}
+.cm-stage .r-in .cm-dot{position:absolute;bottom:45px;width:5px;height:5px;transform:translate(-50%,50%);border-radius:50%;background:var(--lamp);opacity:.5}
+.cm-stage .r-in .cm-dot.past{opacity:1}
+.cm-stage .r-in .cm-dot.n2{width:7px;height:7px}
+.cm-stage .r-in .cm-dot.n3{width:9px;height:9px}
+.cm-stage .r-in .cm-ph{position:absolute;bottom:23px;height:3px;background:#e8eef8}
+.cm-stage .r-in .cm-pht{position:absolute;bottom:8px;transform:translateX(-100%);font-size:12px;line-height:1;color:var(--soft);white-space:nowrap}
+.cm-stage .r-in em{bottom:57px}
+.cm-stage .r-in .cm-pht.off{visibility:hidden}
+/* 처음 한 번 띄우는 쓰는 법 */
+.cm-stage .r-in .cm-tip{position:absolute;bottom:27px;z-index:3;margin:0 18px;padding:7px 10px;font-style:normal;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;color:var(--bg);background:#e8eef8;pointer-events:none;animation:cm-tip .5s ease-out}
+.cm-stage .r-in .cm-tip[hidden]{display:none}
+@keyframes cm-tip{from{opacity:0}}
+
+/* 목록과 안내 창 */
+.cm-dlg{width:min(600px,calc(100vw - 32px))}
+.cm-dlg .note{margin-top:6px}
+.cm-list{margin-top:14px}
+.cm-list li+li{border-top:1px solid var(--line)}
+.cm-list button{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:baseline;width:100%;min-height:52px;padding:10px 2px;text-align:left}
+.cm-list button:hover b,.cm-list button:focus-visible b{color:var(--lamp)}
+.cm-list time,.cm-list .cm-q{font:500 16px/1.4 var(--num);color:var(--soft)}
+.cm-list .cm-q{font-family:var(--ko);font-size:13px;text-align:left}
+.cm-list b{font-size:18px}
+.cm-list span{font-size:14px;color:var(--dim);white-space:nowrap;text-align:right}
+/* 이야기 점. 줄바꿈 없는 빈칸의 배경으로 그려 이름의 마지막 글자에서 떨어지지 않게 한다 */
+.cm-list .has b::after{content:"\a0";font-size:1px;padding:4px 0 4px 12.7px;position:relative;top:-6px;background:radial-gradient(circle at center,var(--lamp) 2.2px,transparent 2.8px) right center/5px 5px no-repeat}
+.cm-lh{margin-top:26px;font-size:14px;font-weight:400;color:var(--dim)}
+.cm-lh+.cm-list{margin-top:4px}
+.cm-about{font-size:16px;line-height:1.75}
+.cm-about p{margin-top:10px}
+.cm-about h3{margin-top:26px;font-size:15px;color:var(--lamp)}
+.cm-about ul{margin-top:8px}
+.cm-about li{position:relative;padding-left:14px;margin-top:4px}
+.cm-about li::before{content:"";position:absolute;left:0;top:.8em;width:5px;height:1px;background:var(--dim)}
+
+/* 3D를 열 수 없을 때: 미리 찍어 둔 그림과 목록 */
+.cm-no3d #cm-cv,.cm-no3d .cm-zoom,.cm-no3d .cm-view,.cm-no3d #cm-play,.cm-no3d #cm-home,.cm-no3d .cm-labels{display:none}
+
+@media(max-width:1100px){
+.cm-tools{max-width:calc(100% - var(--pad)*2);top:calc(var(--top) + 62px)}
+.cm-head{top:calc(var(--top) + 6px)}
+.cm-say,.cm-ask,:is(.cm-has-card,.cm-has-narr) .cm-say{top:calc(var(--top) + 118px)}
+:is(.cm-has-card,.cm-has-narr) .cm-zoom{top:calc(var(--top) + 190px)}
+.cm-card,.cm-narr{top:calc(var(--top) + 118px);max-height:calc(100% - var(--top) - var(--bar) - 190px)}
+.cm-info{max-width:none}
+.cm-has-narr .cm-info{max-width:calc(100% - var(--pad)*2)}
+}
+/* 태블릿 폭: 판 왼쪽이 좁아 확대 단추를 제자리(오른쪽 아래)에 두고 판을 그만큼 짧게 한다 */
+@media(min-width:761px) and (max-width:1100px) and (min-height:600px){
+.cm-has-narr .cm-zoom{right:var(--pad);top:auto;bottom:calc(var(--bar) + 58px)}
+.cm-narr{max-height:calc(100% - var(--top) - var(--bar) - 278px)}
+}
+@media(max-width:760px){
+.cm-stage{min-height:480px}
+.cm-veil{background:linear-gradient(rgb(7 11 20/.72),rgb(7 11 20/.4) 150px,transparent 220px),linear-gradient(transparent 50%,rgb(7 11 20/.66) 74%,rgb(7 11 20/.92))}
+.cm-head{top:calc(var(--top) + 2px)}
+.cm-head h1{font-size:19px}
+.cm-head p{display:none}
+.cm-tools{left:var(--pad);right:var(--pad);top:calc(var(--top) + 36px);justify-content:flex-start;gap:6px;max-width:none}
+.cm-b,.cm-view button{padding:0 11px;font-size:14px}
+.cm-play span{max-width:none}
+.cm-say{left:var(--pad);right:var(--pad);top:calc(var(--top) + 138px);max-width:none;text-align:left;font-size:13px}
+.cm-ask{right:auto;left:var(--pad);top:calc(var(--top) + 138px)}
+.cm-info{bottom:calc(var(--bar) + 50px)}
+.cm-info .num{font-size:min(24vw,15vh)}
+.cm-fact{font-size:17px;margin-top:12px}
+.cm-new{font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cm-zoom{display:none}
+.cm-src{bottom:calc(var(--bar) + 2px)}
+/* 건물 카드는 아래에서 올라오는 시트 */
+.cm-card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:min(58%,440px);border-width:1px 0 0;z-index:30;background:#0e172a;animation:cm-up .28s ease-out}
+.cm-ch{padding:16px var(--pad) 12px}
+.cm-card.cut::after{background:linear-gradient(rgb(14 23 42/0),#0e172a)}
+.cm-cb{padding:12px var(--pad) 20px}
+.cm-pic,.cm-cb>.cm-pic:first-child{margin:-12px calc(var(--pad)*-1) 14px}.cm-pic figcaption{padding-left:var(--pad);background:#0e172a}.cm-fr{height:min(200px,24vh)}
+.cm-card h3 small{display:block;margin:2px 0 0;white-space:normal}
+@keyframes cm-up{from{transform:translateY(40px);opacity:0}}
+.cm-l{font-size:12px;padding:2px 7px 3px}
+.cm-has-card .cm-info,.cm-has-card .cm-src{visibility:hidden}
+/* 카드가 뜨면 조작부를 접는다. 고른 건물이 남는 창 가운데에 보이게 */
+.cm-has-card .cm-tools{display:none}
+.cm-has-card .cm-say{left:var(--pad);right:var(--pad);top:calc(var(--top) + 40px);max-width:none}
+.cm-new{max-width:none}
+.cm-say:not(.show){display:none}
+/* 이야기는 큰 연도 위의 자막으로. 이름과 지금 줄 하나만 보인다. 줄을 한자리에 겹쳐 두어 가장 긴 줄의 높이로 자막이 흔들리지 않게 한다 */
+.cm-narr{left:var(--pad);right:var(--pad);top:auto;bottom:calc(var(--bar) + 62px + var(--ih,190px));width:auto;max-height:none;border-width:0;box-shadow:none;background:rgb(9 15 28/.88)}
+.nh{padding:0 4px 0 14px}.nc{font-size:14px}.nh button{font-size:14px}
+.nb{padding:0 14px 12px}
+.nb h2{font-size:15px}
+.nl{display:grid;min-height:3.1em}.nl p{grid-area:1/1;margin-top:2px;font-size:16px;line-height:1.55}
+.nl .t{font-size:18px;margin:2px 0 0}
+.nl .wait,.nl .past{display:block;visibility:hidden}
+.cm-has-narr .cm-say{left:var(--pad);right:var(--pad);top:calc(var(--top) + 138px);max-width:none}
+/* 멈췄을 때와 움직임 줄이기에서는 글 전체를 연도 자 바로 위의 시트로 */
+.cm-narr.all{left:0;right:0;bottom:var(--bar);max-height:min(44%,340px);border-width:1px 0 0;background:#0e172a}
+.cm-narr.all .nh{padding:4px 10px 0 var(--pad)}.cm-narr.all .nb{padding:0 var(--pad) 20px}
+.cm-narr.all .nl{display:block}.cm-narr.all .nl p{margin-top:6px}.cm-narr.all .nl .t{margin:2px 0 10px}
+.cm-narr.cut::after{background:linear-gradient(rgb(14 23 42/0),#0e172a)}
+.cm-narr-all :is(.cm-info,.cm-src){visibility:hidden}
+.cm-no3d .cm-say{display:block;top:calc(var(--top) + 92px)}
+.cm-no3d .cm-asking .cm-say{display:none}
+.cm-no3d .cm-ask{top:calc(var(--top) + 92px)}
+.cm-stage .r-in .cm-pht{display:none}
+}
+/* 키가 작은 휴대폰: 이야기하는 동안 연도 아래 두 줄을 접어 지도를 남긴다. 건물 이름은 자막에 있다 */
+@media(max-width:760px) and (max-height:780px){.cm-has-narr :is(.cm-fact,.cm-new){display:none}}
+@media(max-width:340px){#cm-year i{display:none}}
+@media(max-width:380px){.cm-list button{grid-template-columns:44px 1fr auto;column-gap:10px}.cm-list span{white-space:normal;text-wrap:balance}.cm-b,.cm-view button{padding:0 9px;font-size:13px}.cm-info .num{font-size:min(23vw,14vh)}}
+@media(max-height:560px) and (min-width:761px){.cm-info .num{font-size:min(11vw,22vh)}.cm-new{display:none}.cm-card,.cm-narr{max-height:calc(100% - var(--top) - var(--bar) - 90px)}}
+/* 눕힌 휴대폰처럼 낮은 화면: 한 화면에 연도 자까지 다 들어오게 줄인다 */
+@media(max-height:480px) and (min-width:761px){
+.cm-head{top:calc(var(--top) + 10px)}
+.cm-head p{display:none}
+.cm-tools{top:calc(var(--top) + 2px);max-width:calc(100% - var(--pad)*2 - 130px);gap:6px}
+.cm-b,.cm-view button{padding:0 10px;font-size:14px}
+#cm-year i{display:none}
+.cm-asking .cm-zoom{visibility:hidden}
+.cm-say,.cm-ask,:is(.cm-has-card,.cm-has-narr) .cm-say{top:calc(var(--top) + 54px)}
+.cm-card,.cm-narr{top:calc(var(--top) + 54px);max-height:calc(100% - var(--top) - var(--bar) - 62px)}
+.cm-ch{padding:14px 18px 10px}
+.cm-cb{padding:10px 18px 16px}
+.cm-pic,.cm-cb>.cm-pic:first-child{margin:-10px -18px 12px}.cm-fr{height:34vh}
+.cm-info{bottom:calc(var(--bar) + 6px)}
+.cm-info .num{font-size:min(10vw,21vh)}
+.cm-fact{font-size:17px;margin-top:4px}
+.cm-zoom{bottom:calc(var(--bar) + 62px)}
+.cm-zoom button{height:44px}
+:is(.cm-has-card,.cm-has-narr) .cm-zoom{top:calc(var(--top) + 122px)}
+.nh{padding:0 8px 0 18px}.nb{padding:2px 18px 14px}
+:is(.cm-has-card,.cm-has-narr) :is(.cm-info,.cm-src){visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){.cm-ready #cm-cv,.cm-card{animation:none}}
+@media print{.cm-tools,.cm-ask,.cm-zoom,.ruler,.cm-say{display:none}}

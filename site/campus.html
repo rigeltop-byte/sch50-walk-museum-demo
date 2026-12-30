@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>[시안] 캠퍼스의 시간 | 순천향대학교 50주년 디지털 역사관</title>
+<meta name="description" content="1978년부터 지금까지, 건물이 들어선 순서대로 아산캠퍼스가 자라는 모습을 3D 모형과 항공사진으로 봅니다.">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="img/logo_emblem_white.webp">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/record-modal.css">
+<link rel="stylesheet" href="css/campus.css">
+</head>
+<body class="p-campus" data-menu="캠퍼스의 시간">
+<main id="main" class="cm">
+<section class="cm-stage" id="cm-stage" aria-labelledby="cm-h">
+<canvas id="cm-cv" tabindex="0" role="img" aria-label="순천향대학교 아산캠퍼스 3D 지도. 끌어서 돌리고 화살표 키로도 돌립니다. 더하기와 빼기 키로 확대하고 축소합니다. 건물 정보는 건물 목록에서도 볼 수 있습니다."></canvas>
+<img class="cm-still" id="cm-still" data-src="img/campus_fallback.webp" width="1600" height="1000" alt="하늘에서 비스듬히 내려다본 순천향대학교 아산캠퍼스. 2025년 항공사진 위에 건물 33동을 모형으로 세웠다." hidden>
+<div class="cm-veil" aria-hidden="true"></div>
+<div class="cm-labels" id="cm-labels" aria-hidden="true"></div>
+
+<header class="cm-head">
+<h1 id="cm-h">캠퍼스의 시간</h1>
+<p>아산캠퍼스, 1978년부터 지금까지</p>
+</header>
+
+<div class="cm-tools">
+<div class="cm-view" role="group" aria-label="바탕 고르기"><button type="button" data-view="model" aria-pressed="false">모형</button><button type="button" data-view="photo" aria-pressed="true">항공사진</button></div>
+<button type="button" class="cm-b cm-play" id="cm-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span>1978년부터 재생</span></button>
+<button type="button" class="cm-b" id="cm-year" aria-expanded="false" aria-controls="cm-ask"><span>입학한 해<i>로 보기</i></span></button>
+<button type="button" class="cm-b" id="cm-home">처음 시점</button>
+<button type="button" class="cm-b" data-open="cm-list" aria-haspopup="dialog" id="cm-list-b">건물 33동 목록</button>
+</div>
+<form class="cm-ask" id="cm-ask" novalidate hidden>
+<label for="cm-ask-y">입학한 해</label><input id="cm-ask-y" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="예: 1994" aria-describedby="cm-ask-e"><button type="submit">보기</button><button type="button" id="cm-ask-x" hidden>지우기</button>
+<p id="cm-ask-e" role="alert"></p>
+</form>
+<p class="cm-say" id="cm-say" role="status"></p>
+<p class="vh" id="cm-ask-s" role="status"></p>
+
+<div class="cm-info">
+<div class="yr"><p class="num" id="cm-num" aria-hidden="true">2026</p></div>
+<p class="cm-fact" id="cm-fact"></p>
+<p class="cm-new" id="cm-new"></p>
+</div>
+
+<aside class="cm-card" id="cm-card" aria-label="건물 정보" tabindex="-1" hidden></aside>
+
+<aside class="cm-narr" id="cm-narr" aria-label="건물 이야기" hidden>
+<div class="nh"><p class="nc"></p><button type="button" data-n="-1" hidden>이전 건물</button><button type="button" data-n="1">다음 건물</button><button type="button" data-nx>닫기</button></div>
+<div class="nb"><h2></h2><div class="nl"></div></div>
+</aside>
+<p class="vh" id="cm-narr-s" aria-live="polite" aria-atomic="true"></p>
+
+<div class="cm-zoom" role="group" aria-label="확대와 축소">
+<button type="button" id="cm-in" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button type="button" id="cm-out" aria-label="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+</div>
+
+<p class="cm-src"><button type="button" data-open="cm-about" aria-haspopup="dialog">자료 안내</button></p>
+
+<div class="ruler" hidden><button type="button" class="r-b" data-step="-1" aria-label="이전 해"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+<div class="r-t" role="slider" tabindex="0" aria-label="연도" aria-valuemin="1978" aria-valuemax="2026" aria-valuenow="2026" aria-valuetext="2026년"><div class="r-in"></div></div>
+<button type="button" class="r-b" data-step="1" aria-label="다음 해"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+</section>
+
+<dialog class="pane cm-dlg" id="cm-list" aria-labelledby="cm-list-h">
+<div class="dlg-bar"><button type="button" data-close>닫기</button></div>
+<h2 class="t-h3" id="cm-list-h">건물 33동</h2>
+<p class="note">사용승인 연도가 이른 순서입니다. 건물을 고르면 지도에서 그 건물로 갑니다.</p>
+<ol class="cm-list" id="cm-ol"></ol>
+</dialog>
+
+<dialog class="pane cm-dlg" id="cm-about" aria-labelledby="cm-about-h">
+<div class="dlg-bar"><button type="button" data-close>닫기</button></div>
+<h2 class="t-h3" id="cm-about-h">자료 안내</h2>
+<div class="cm-about">
+<p>건물이 들어선 순서대로 아산캠퍼스가 자라는 모습을 보여 드립니다. 아래 연도 자를 끌거나 좌우 화살표 키를 누르면 그해까지 들어선 건물이 섭니다.</p>
+<h3>모형</h3>
+<p>건물은 사용승인 연도를 기준으로 세운 모형입니다. 높이는 층수로 어림했습니다. 한 층을 3.8m로 셈했습니다. 외벽 색은 항공사진에 비친 건물 옆면에서 뽑았습니다. 옆면이 보이지 않는 건물은 지붕 가장자리 색을 썼습니다. 밝기는 건물 둘레 땅보다 밝지 않게 맞췄습니다. 창과 난간은 그려 넣은 것이어서 실제 모습과 다릅니다.</p>
+<p>건물이 선 자리는 땅을 평평하게 고르고 둘레 땅과 완만하게 이었습니다. 비탈이 가파른 몇 곳은 사진이 늘어나 보여 그 자리만 흐리게 했습니다. 땅과 길은 지금의 모습입니다. 아주 작은 시설 2곳(향설 라운지, 야외 그라찌에)은 낮은 판으로 표시했습니다.</p>
+<p>지금 있는 건물 33동만 담았습니다.</p>
+<h3>항공사진</h3>
+<p>국토지리정보원의 2025년 정사영상(공개 미리보기)입니다. 2025년과 2026년에만 보입니다. 그보다 앞선 해에는 그때 없던 건물이 사진에 보이므로 모형 바탕만 씁니다.</p>
+<p>사진은 선명도와 색조만 다듬었고 내용은 바꾸지 않았습니다. 캠퍼스 밖은 색을 빼고 어둡게 했습니다. 캠퍼스 범위는 OpenStreetMap에 그려진 대학 구역입니다. 순천향호는 지도 자료의 대학 구역 밖이지만 함께 색을 남겼습니다. 건물의 지붕에는 같은 사진을 입혔습니다. 건물 바로 옆 땅에는 지붕이 비스듬히 겹쳐 찍힌 곳이 있어 그 자리만 둘레의 땅 색으로 흐리게 덮었습니다.</p>
+<p>항공사진 바탕에서는 사진이 뭉개지지 않는 데까지만 확대됩니다. 더 가까이는 모형 바탕에서 봅니다.</p>
+<h3>바탕 자료</h3>
+<ul>
+<li>항공사진: 국토지리정보원 2025년 정사영상(공개 미리보기)</li>
+<li>건물 윤곽과 길: © OpenStreetMap contributors</li>
+<li>지형: Mapzen Terrain Tiles</li>
+<li>사용승인일과 층수: 건축물대장(건축물 생애이력 관리시스템)</li>
+</ul>
+<h3>움직이는 법</h3>
+<ul>
+<li>끌면 돌아갑니다. 휠을 굴리거나 두 손가락을 벌리면 확대됩니다.</li>
+<li>두 손가락으로 끌거나 마우스 오른쪽 단추로 끌면 옆으로 옮겨집니다.</li>
+<li>키보드: 지도에 초점을 두고 화살표 키로 돌립니다. 더하기와 빼기 키로 확대하고 축소합니다. Shift와 화살표 키를 함께 누르면 옆으로 옮겨집니다.</li>
+<li>건물을 누르면 건물 정보와 사진이 열립니다. 사진이 여러 장이면 좌우 화살표 키로도 넘깁니다. 이때 지도는 Shift와 함께 눌러 옮기고, 정보를 닫으면 화살표 키로 다시 돌립니다. 「건물 33동 목록」에서도 고를 수 있습니다.</li>
+<li>「입학한 해로 보기」에 연도를 적으면 그해의 캠퍼스로 갑니다. 이어서 「그 뒤의 캠퍼스 재생」을 누르면 그해부터 지금까지 봅니다.</li>
+</ul>
+</div>
+</dialog>
+</main>
+<noscript><p class="wrap"><a href="home.html">첫 화면으로 돌아가기</a></p></noscript>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/campus-data.js"></script>
+<script src="js/campus-ortho.js"></script>
+<script src="js/campus-story.js"></script>
+<script src="js/campus-photos.js"></script>
+<script src="js/campus-narration.js"></script>
+<script src="js/campus.js"></script>
+<script src="js/record-modal.js"></script>
+</body>
+</html>

@@ -11,12 +11,12 @@
 <body data-page="stats" data-crumb='방문자 / 운영 통계'>
 <main id="m" tabindex="-1">
 <div class="head"><h1>운영 통계</h1><p>방문, 열람, 검색을 하루씩 또는 한 달씩 봅니다.</p></div>
-<p class="warn" id="demo"><b>시연용 예시 숫자입니다.</b> 실제 방문 기록이 아닙니다.</p>
+<p class="warn" id="demo">화면 구성을 보여 주는 숫자이며, 실제 방문 기록이 아닙니다.</p>
 <div class="now"><h2>지금 할 일</h2><p id="now"></p><div class="r"><a class="b" href="#zero">검색어 보기</a></div></div>
 <div class="ctl">
 <div><span id="pl">기간</span><div class="seg" role="group" aria-labelledby="pl" id="per"></div></div>
 <div><span id="ul">단위</span><div class="seg" role="group" aria-labelledby="ul" id="unit"></div></div>
-<div class="get"><p class="sm dim" id="csv-d"></p><button type="button" class="b p" id="csv" aria-describedby="csv-d">CSV 내려받기</button></div>
+<div class="get"><p class="sm dim" id="csv-d"></p><button type="button" class="b" id="raw">날짜별 원본</button><button type="button" class="b p" id="csv" aria-describedby="csv-d">CSV 내려받기</button></div>
 </div>
 <p class="sr" role="status" id="say"></p>
 <section aria-labelledby="sum-h">
@@ -27,7 +27,7 @@
 <h2 class="h2" id="ch-h">방문과 자료 열람</h2>
 <p class="sm dim lead" id="ch-d"></p>
 <div class="face plot"><div id="plot" role="slider" tabindex="0" aria-describedby="ch-d" aria-orientation="horizontal"></div><div class="tip" id="tip" aria-hidden="true" hidden></div></div>
-<details id="more"><summary>같은 값을 표로 보기</summary><div class="face scr" tabindex="0" role="region" aria-label="방문과 열람 표"><table class="num"><thead><tr><th scope="col" id="dh"></th><th scope="col">방문</th><th scope="col">자료 열람</th><th scope="col">이야기 열람</th><th scope="col">검색</th><th scope="col">내려받기</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div></details>
+<details id="more"><summary>같은 값을 표로 보기</summary><div class="face scr" tabindex="0" role="region" aria-label="방문과 열람 표"><table class="num"><thead><tr><th scope="col" id="dh"></th><th scope="col">방문</th><th scope="col">자료 열람</th><th scope="col">이야기 열람</th><th scope="col">검색</th><th scope="col">결과 없던 검색</th><th scope="col">내려받기</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div></details>
 </section>
 <div class="pair">
 <section aria-labelledby="rec-h"><h2 class="h2" id="rec-h">많이 본 자료</h2><p class="sm dim lead" id="rec-d"></p><div class="face"><table class="num two"><thead><tr><th scope="col">자료명</th><th scope="col">유형</th><th scope="col">열람 수</th></tr></thead><tbody id="rec"></tbody><tfoot id="rec-f"></tfoot></table></div></section>
@@ -35,12 +35,10 @@
 <section aria-labelledby="wrd-h"><h2 class="h2" id="wrd-h">많이 찾은 검색어</h2><p class="sm dim lead">결과 건수는 지금 올라와 있는 자료, 이야기, 연혁, 인물에서 센 값입니다.</p><div class="face"><table class="num"><thead><tr><th scope="col">검색어</th><th scope="col">횟수</th><th scope="col">결과 건수</th></tr></thead><tbody id="wrd"></tbody><tfoot id="wrd-f"></tfoot></table></div></section>
 <section aria-labelledby="zero"><h2 class="h2" id="zero" tabindex="-1">결과가 없던 검색어</h2><p class="sm dim lead" id="zero-d"></p><div class="face"><table class="num"><thead><tr><th scope="col">검색어</th><th scope="col">횟수</th><th scope="col">마지막으로 찾은 날</th></tr></thead><tbody id="zr"></tbody><tfoot id="zr-f"></tfoot></table></div></section>
 </div>
-<p class="sm dim priv">집계한 숫자만 보여 줍니다. 방문자를 알아볼 수 있는 값은 저장하지 않습니다(본 사업에서 대학과 정함).</p>
+<p class="sm dim priv">날짜, 종류, 대상, 횟수, 결과 없던 횟수를 하루 단위로 더해 남깁니다. 날짜별 원본은 이 모양 그대로 내려받습니다. 방문자를 알아볼 수 있는 값은 저장하지 않습니다(본 사업에서 대학과 정함).</p>
 </main>
 <script src="js/data.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/stats.js"></script>
-<style>.sch-draft{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;font:500 11px/1 Paperlogy,system-ui,sans-serif;letter-spacing:.06em;color:#dbe7ff;background:rgba(10,16,30,.86);border:1px solid rgba(111,163,245,.55);border-right:0;border-radius:6px 0 0 6px;padding:10px 5px;pointer-events:none}@media print{.sch-draft{display:none}}</style>
-<div class="sch-draft" role="note">시연용 화면 · 예시 자료</div>
 </body>
 </html>

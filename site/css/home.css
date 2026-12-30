@@ -1,51 +1,63 @@
-/* 메인. 차례: 구간 표시, 처음 화면, 걷는 연혁, 구간 머리, 입학 연도, 이야기, 기록관, 메시지, 기증, 50주년 */
+/* 메인. 차례: 처음 화면, 걷는 연혁, 구간 머리, 입학 연도, 이야기, 기록관, 메시지, 50주년 */
 /* 화면을 돌리면 home.js가 보던 해로 되돌린다. 브라우저의 자리 맞추기가 겹치지 않게 끈다 */
-html{scroll-padding-top:116px;overflow-anchor:none}
+html{scroll-padding-top:72px;overflow-anchor:none}
 
-/* ---------- 구간 표시: 머리글 바로 아래에 붙어 다닌다 ---------- */
-.here{position:fixed;inset:var(--top) 0 auto;z-index:31;height:45px;padding:0 var(--pad);background:var(--bg);border-bottom:1px solid var(--line);transition:background .2s,border-color .2s}
-.clear .here{background:none;border-color:rgb(195 206 224/.2)}
-/* 구간 표시 뒤까지 그늘을 내려 사진 위에서도 읽힌다 */
-.p-home .top::before{inset:0 0 -78px;background:linear-gradient(rgb(7 11 20/.92),rgb(7 11 20/.8) 60%,rgb(7 11 20/.76) 78%,transparent)}
-.p-home .top::after{background:var(--bg);inset:0}html:not(.clear) .p-home .top::before{opacity:0}
-.here ol{display:flex;gap:0 clamp(16px,2vw,32px);height:100%;overflow-x:auto;scrollbar-width:none;position:relative}
-.here ol::-webkit-scrollbar{display:none}
-.here li{flex:none}
-.here a{display:flex;align-items:center;justify-content:center;min-width:44px;height:100%;font-size:15px;color:var(--soft);white-space:nowrap;outline-offset:-3px;transition:color .2s}
-.here a:hover{color:var(--lamp)}
-.here a[aria-current]{color:#fff;font-weight:700;box-shadow:inset 0 -3px var(--lamp)}
-.here-e:not(:empty){color:var(--lamp);margin-left:10px}
-
-/* ---------- 처음 화면 ---------- */
-.intro{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
-.it-im{position:absolute;inset:0;z-index:-1}
-.it-im img{width:100%;height:112%;object-fit:cover;object-position:50% 100%;filter:saturate(.82) brightness(.98)}
-.it-im{inset:-9% 0 0}
-.it-im::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 46%,rgb(7 11 20/.68) 62%,rgb(7 11 20/.93) 82%,var(--bg))}
-.it{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3.4vh,34px) clamp(40px,6vw,100px);align-items:end;padding:150px var(--pad) clamp(44px,7vh,72px)}
-.it h1{grid-column:1/-1;font-size:clamp(44px,7.1vw,124px);line-height:1.1;letter-spacing:-.045em;text-shadow:0 2px 40px rgb(7 11 20/.7)}
-.it h1 br{display:none}
-.it h1 b{color:var(--lamp)}
-.it-l>p{font-size:clamp(17px,1.35vw,20px);line-height:1.65;max-width:23em}
-.it-dn{display:inline-flex;align-items:center;gap:12px;min-height:48px;margin-top:10px;font-weight:700;font-size:18px}
-.it-dn::after{content:"↓";font:500 20px/1 var(--num);color:var(--lamp);animation:down 1.8s ease-in-out 4}
-@keyframes down{50%{transform:translateY(7px)}}
-.it-dn:hover{color:var(--lamp)}
-.it-f label{display:block;font-size:16px;font-weight:700;margin-bottom:10px}
-.it-f div{display:flex;height:72px;background:#fff}
-.it-f input{flex:1;min-width:0;padding:0 24px;font-size:22px;font-weight:700;color:var(--bg);outline-offset:3px}
-.it-f input::placeholder{color:#5b6985;font-weight:400;opacity:1}
+/* ---------- 처음 화면 ----------
+   받은 디자인(1920x950)의 1px을 화면에 맞춰 줄인 것이 --u, 세로 사이만 따로 늘리는 것이 --g다. 호의 반지름 --r은 화면 폭을 따른다.
+   --q는 이 화면을 내린 정도(0~1, home.js). 바탕의 파랑(--bl)은 밝은 파랑 글자가 3:1 아래로 내려가지 않는 밝기다 */
+:root{--q:0;--bl:31 72 140}
+.intro{--vh:100vh;--u:min(100vw/1920,var(--vh)/950);--g:min(var(--vh)/950,var(--u)*1.5);--r:64.6vw;--at:calc(193*var(--g));--yf:max(18px,26*var(--u));--ts:calc(104.2*var(--u));
+position:relative;min-height:var(--vh);display:flex;overflow:hidden;isolation:isolate;background:#100e12;color:#fff;font-family:var(--hero);font-weight:500;letter-spacing:-.03em}
+/* 변수에 두 번 적으면 모르는 단위가 앞의 값을 지워 버리므로 나눠 적는다 */
+@supports(height:1svh){.intro{--vh:100svh}}
+.it-im{position:absolute;inset:0 -4%;z-index:-3}
+.it-im img{width:100%;height:100%;object-fit:cover;object-position:50% 28.8%}
+/* 어두운 막. 받은 그림에서 줄마다 잰 세기 그대로: 위는 거의 검고 60~75%에서 사진이 가장 비친다 */
+.it-im::after{content:"";position:absolute;inset:0;background:linear-gradient(#100e12,#121216 22%,rgb(19 19 22/.98) 27.6%,rgb(20 20 22/.92) 33%,rgb(21 20 23/.855) 38%,rgb(22 21 24/.787) 43.2%,rgb(22 22 25/.715) 48.4%,rgb(22 21 24/.655) 53.5%,rgb(20 19 24/.612) 58.7%,rgb(19 19 20/.588) 64%,rgb(13 12 14/.592) 74.3%,rgb(11 10 12/.633) 79.4%,rgb(9 8 10/.68) 84.6%,rgb(7 7 8/.72) 89.8%,rgb(6 5 7/.763) 95%,rgb(5 5 6/.8))}
+/* 내리는 동안 아래에서 차오르는 파랑. 키가 화면의 두 배이고 위 절반이 옅어지는 자리다 */
+.it-bl{position:absolute;inset:0 0 auto;z-index:-2;height:200%;background:linear-gradient(rgb(var(--bl)/0),rgb(var(--bl)/.26) 14%,rgb(var(--bl)/.72) 32%,rgb(var(--bl)) 50%);transform:translateY(calc(50% - 95%*var(--q)));pointer-events:none}
+.it-arc{position:absolute;left:50%;top:var(--at);width:calc(var(--r)*2);height:calc(var(--r)*2);margin-left:calc(var(--r)*-1);border:1px solid rgb(255 255 255/.9);border-radius:50%;clip-path:inset(0 0 50%);pointer-events:none}
+/* 호 위의 연도. --x는 가운데에서 옆으로, --y는 꼭대기에서 아래로 간 거리(반지름에 대한 비). 0도, 16도, 32도, 45도 */
+.it-y li{--x:0;--y:0;--s:1;position:absolute;left:calc(50% + var(--r)*var(--x)*var(--s));top:calc(var(--at) + var(--r)*var(--y))}
+.it-y [class*=ym]{--s:-1}
+.it-y [class$="1"]{--x:.2766;--y:.039}.it-y [class$="2"]{--x:.5329;--y:.1538}.it-y [class$="3"]{--x:.7096;--y:.2954}
+.it-y a{position:absolute;left:0;top:0;transform:translateX(-50%);display:block;min-width:44px;min-height:44px;padding:calc(var(--yf)*.7) 4px 6px;font-size:var(--yf);line-height:1;text-align:center;transition:color .2s}
+.it-y b{display:block;font-weight:500}
+.it-y :is([class$="2"],[class$="3"]) b{transform:translateX(calc(var(--s)*-.44em))}
+.it-y a::before{content:"";position:absolute;left:50%;top:0;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;transition:background .2s,box-shadow .2s}
+.it-y a:hover{color:var(--sky)}.it-y a:hover::before{background:var(--sky);box-shadow:0 0 0 5px rgb(74 161 230/.35)}
+.it-y .y0 a{padding-top:calc(var(--yf)*.82);font-size:max(30px,40*var(--u));color:var(--sky)}.it-y .y0 b{font-weight:700}
+.it-y .y0 a::before{width:13px;height:13px;margin:-6.5px;background:var(--sky)}
+.it-y .y0::after{content:"";position:absolute;left:0;top:calc(max(30px,40*var(--u)) + var(--yf)*.7 + 22*var(--g));width:1px;height:calc(76*var(--g));background:var(--sky)}
+.it{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;padding:calc(var(--at) + max(30px,40*var(--u)) + var(--yf)*.7 + 121*var(--g)) var(--pad) calc(10*var(--g));text-align:center}
+.it-s,.it h1{text-shadow:0 0 calc(46*var(--u)) rgb(10 10 14/.85),0 0 calc(16*var(--u)) rgb(10 10 14/.5)}
+.it-s{font-size:max(20px,36.5*var(--u));line-height:1.1;letter-spacing:-.045em;color:var(--sky);word-spacing:.13em}
+.it h1{margin-top:calc(22*var(--g));font-size:var(--ts);font-weight:300;line-height:1.21;letter-spacing:-.022em;white-space:nowrap}
+.it h1 span{display:block}
+.it h1 b{font-weight:700;letter-spacing:-.03em;color:var(--sky)}
+.it-f{display:flex;align-items:center;width:min(max(749*var(--u),520px),100%);height:max(70*var(--u),54px);margin-top:calc(56*var(--g));padding:calc(7*var(--u));border:max(3px,4.5*var(--u)) solid var(--sky);background:#fff}
+.it-f input{flex:1;min-width:0;height:100%;padding:0 max(14px,24*var(--u)) 3px;font-family:var(--ko);font-weight:400;font-size:max(18px,22.3*var(--u));letter-spacing:-.02em;color:var(--bg);outline-offset:calc(max(3px,4.5*var(--u)) + 9*var(--u) + 2px)}
+.it-f:has(input:focus-visible){outline:3px solid #fff;outline-offset:3px}.it-f input:focus-visible{outline:0}
+.it-f input::placeholder{color:#737373;opacity:1;font-family:var(--hero);font-weight:500}
 .it-f input::-webkit-search-cancel-button{display:none}
-.it-f button{flex:none;min-width:116px;background:var(--deep);color:#fff;font-weight:700;font-size:20px;margin:6px;transition:background .2s}
-.it-f button:hover{background:var(--bg)}
-.it-w{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-top:8px;font-size:17px}
-.it-w p{color:var(--soft);font-size:15px}
-.it-w ul{display:flex;flex-wrap:wrap;gap:0 24px}
-.it-w a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-weight:700;text-decoration:underline;text-decoration-color:var(--lamp);text-underline-offset:7px;text-decoration-thickness:2px}
-.it-w a:hover{color:var(--lamp)}
-.it-c{position:absolute;right:var(--pad);top:calc(var(--top) + 60px)}
-/* 사진 이름과 시기. 장면에서는 연도 바로 위, 사진의 왼쪽 아래에 둔다 */
-.it-c,.shot-c{font-size:13px;line-height:1.5;color:#fff;background:rgb(7 11 20/.72);padding:4px 10px}
+/* 흰 글자와 3:1이 되게 단추만 한 톤 낮추고 굵게 */
+.it-f button{flex:none;align-self:stretch;min-width:max(72*var(--u),64px);padding-top:2px;background:#4499e0;color:#fff;font-weight:700;font-size:max(19px,22.3*var(--u));transition:background .2s}
+.it-f button:hover{background:var(--deep)}
+.it-f button:focus-visible{outline-color:var(--deep);outline-offset:2px}
+.it-dn{display:flex;flex-direction:column;align-items:center;gap:calc(37*var(--g));margin-top:calc(14*var(--g));padding:6px 12px;font-weight:700;font-size:max(18px,27.4*var(--u));line-height:1.1;letter-spacing:-.03em;word-spacing:.15em;text-shadow:0 0 18px rgb(7 11 20/.8)}
+.it-dn svg{width:max(24px,33*var(--u));fill:none;stroke:var(--sky);stroke-width:5;animation:down 1.8s ease-in-out 4}
+@keyframes down{50%{transform:translateY(7px)}}
+.it-dn:hover{color:var(--sky)}
+.intro :focus-visible{outline-color:#fff}
+/* 걷는 연혁으로 넘어가는 자리: 첫 화면의 파랑이 아래로 옅어지며 이어지고, 다 넘어가면 걷힌다 */
+.walk{position:relative}
+.walk::before{content:"";position:absolute;inset:0 0 auto;z-index:25;height:62vh;pointer-events:none;background:linear-gradient(rgb(var(--bl)) 64px,rgb(var(--bl)/.72) 34%,rgb(var(--bl)/.26) 68%,rgb(var(--bl)/0));opacity:min(1.9*var(--q),5*(1 - var(--q)),1)}
+/* 메인의 머리글: 맨 위에서는 받은 디자인처럼 조금 내려 두고, 내리면 다른 화면과 같은 72px. 첫 화면 위를 지나는 동안에만 바탕도 푸르러진다 */
+.p-home .top::after{background:linear-gradient(rgb(var(--bl)/calc(.75*min(var(--q),6*(1 - var(--q))))) calc(100% - 24px),rgb(var(--bl)/0)),linear-gradient(var(--bg) calc(100% - 24px),transparent)}
+@media(min-width:1000px){.p-home .top{transition:height .2s}.ontop .p-home .top{height:clamp(100px,13.47vh,128px)}.ontop .p-home .top::before{opacity:0}}
+
+/* 사진 이름과 시기. 연도 바로 위, 사진의 왼쪽 아래에 둔다 */
+.shot-c{font-size:13px;line-height:1.5;color:#fff;background:rgb(7 11 20/.72);padding:4px 10px}
 .shot-c{width:fit-content;margin-left:-10px;margin-bottom:clamp(12px,2vh,20px)}
 
 /* ---------- 걷는 연혁 ---------- */
@@ -67,12 +79,12 @@ html:not(.walking) .ruler{position:sticky;bottom:0;background:var(--bg)}html:not
 /* 글자 뒤 그늘 */
 .beat::before{content:"";position:absolute;inset:34% 0 0;z-index:-1;background:linear-gradient(transparent 26%,rgb(7 11 20/.5) 56%),linear-gradient(90deg,rgb(7 11 20/.5),rgb(7 11 20/.3) 42%,transparent 70%);-webkit-mask:linear-gradient(transparent,#000 46%);mask:linear-gradient(transparent,#000 46%)}
 .b0{--y:0%}
-/* 현수막 글자가 머리글과 구간 표시 뒤에 들어가지 않게 내려 놓는다 */
+/* 현수막 글자가 머리글 뒤에 들어가지 않게 내려 놓는다 */
 .b0 .shot{top:62px;--h:74%;--f:50%;-webkit-mask:linear-gradient(transparent,#000 9%,#000 var(--f),transparent);mask:linear-gradient(transparent,#000 9%,#000 var(--f),transparent)}
 .b1{--y:50%}.b1 img{filter:brightness(.8)}.b3{--y:100%}.b3 .shot{--h:66%;--f:66%}.b4{--y:72%}.b4 .shot{--h:73%;--f:64%}.b4 img{filter:brightness(.86) contrast(1.06)}.b5{--y:62%}
 /* 세로로 긴 사진과 작은 사진은 오른쪽에 두고 왼쪽을 어둡게 잇는다 */
 .side .shot{left:auto;width:min(66%,1000px);-webkit-mask:linear-gradient(#000 62%,transparent),linear-gradient(90deg,transparent,#000 34%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 62%,transparent),linear-gradient(90deg,transparent,#000 34%);mask-composite:intersect}
-/* 1990~1999: 뒷줄 얼굴이 구간 표시 밑에, 앞줄 얼굴이 연도 뒤에 들어가지 않게 조금 내려 놓는다 */
+/* 1990~1999: 뒷줄 얼굴이 머리글 밑에, 앞줄 얼굴이 연도 뒤에 들어가지 않게 조금 내려 놓는다 */
 .b2{--y:0%}.b2 .shot{top:52px;width:74%;-webkit-mask:linear-gradient(transparent,#000 9%,#000 62%,transparent),linear-gradient(90deg,transparent,#000 24%);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 9%,#000 62%,transparent),linear-gradient(90deg,transparent,#000 24%);mask-composite:intersect}
 .b6{--y:92%}.b6 img{filter:brightness(1.45)}.b7{--y:60%}
 
@@ -95,14 +107,20 @@ html:not(.walking) .ruler{position:sticky;bottom:0;background:var(--bg)}html:not
 .now time{display:block;font:500 14px/1.5 var(--num);color:var(--lamp)}
 .now .mj span{font-weight:700;font-size:20px}
 
+/* 이 해의 캠퍼스 보기: 연도 자 위, 기록 칸과 같은 세로선. 기록은 그만큼 올려 놓는다 */
+.r-go{position:absolute;z-index:1;left:calc(100% - var(--pad) - max(270px,25vw));bottom:calc(var(--bar) + 14px);font-size:16px;text-shadow:0 0 18px rgb(7 11 20)}
+.say{margin-bottom:38px}
+/* 걷지 않는 배치에서는 글이 뒤로 지나가므로 연도 자를 한 줄 높여 그 안에 넣는다 */
+html:not(.walking){--bar:116px}html:not(.walking) .r-go{bottom:72px}html:not(.walking) .say{margin-bottom:0}html:not(.walking) .r-b{height:72px;align-self:flex-end}
+
 /* ---------- 구간 머리: 가는 선, 구간 이름, 제목, 오른쪽에 할 일 ---------- */
 .sec{--sp:clamp(64px,8vw,112px);position:relative;padding:var(--sp) 0}
 .sec-h{margin:0 var(--pad) clamp(28px,3.4vw,48px);border-top:1px solid var(--line2);padding-top:20px;display:grid;grid-template-columns:19% minmax(0,1fr) auto;gap:8px 24px;align-items:first baseline}
 .sec-h>p{font-weight:700;font-size:17px;color:var(--lamp)}
 .sec-h h2{font-size:clamp(30px,3.7vw,58px);letter-spacing:-.035em;line-height:1.2}
 .sec-h .go{font-size:18px}
-/* 메뉴나 구간 표시로 찾아온 자리: 구간의 선이 구간 표시 바로 아래에 오게 */
-#intro,#walk{scroll-margin-top:-116px}
+/* 메뉴나 연결로 찾아온 자리: 구간의 선이 머리글 바로 아래에 오게 */
+#intro,#walk{scroll-margin-top:-72px}
 .sec{scroll-margin-top:calc(28px - var(--sp))}
 #ebook{scroll-margin-top:40px}
 
@@ -129,6 +147,10 @@ html:not(.walking) .ruler{position:sticky;bottom:0;background:var(--bg)}html:not
 select option{background:#0f1728;color:var(--ink);font-size:16px}
 .fa{font-size:17px;min-height:58px}
 .fa time{font-size:15px;color:var(--lamp);margin-right:4px}
+
+/* 캠퍼스 지도로 가는 줄. 위에서 고른 해를 따라간다 */
+.find-m{display:flex;flex-wrap:wrap;align-items:center;gap:2px 28px;margin:44px var(--pad) 0;padding-top:18px;border-top:1px solid var(--line)}
+.find-m h3{font-size:20px}.find-m p{color:var(--soft)}.find-m .go{margin-left:auto;font-size:18px}
 
 /* ---------- 50개 이야기: 가로로 넘기는 줄 ---------- */
 .stories{--sp:clamp(44px,5vw,72px);background:var(--pane)}
@@ -208,23 +230,11 @@ select option{background:#0f1728;color:var(--ink);font-size:16px}
 .msgs .new{animation:lamp 1.2s}.msgs .new span{font-size:22px;color:var(--ink)}
 .msg-f{display:grid;grid-template-columns:1fr 220px auto;gap:14px 34px;align-items:end;padding:20px var(--pad) 0;max-width:1240px;margin:0 auto}
 .msg-f label{display:block;font-size:14px;color:var(--dim)}
-:is(.msg-f,.give-f) input:not([type=radio]){width:100%;min-height:58px;font-size:24px;background:linear-gradient(#6b82ad,#6b82ad) 0 100%/100% 1px no-repeat}
-:is(.msg-f,.give-f) :is(input:not([type=radio]),select):focus-visible{outline-offset:-2px}
+.msg-f input{width:100%;min-height:58px;font-size:24px;background:linear-gradient(#6b82ad,#6b82ad) 0 100%/100% 1px no-repeat}
+.msg-f input:focus-visible{outline-offset:-2px}
 .msg-e{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px;min-height:44px}
+.msg-e .go:hover{color:var(--lamp)}
 .msg-e p{color:var(--lamp);font-size:16px}
-.give-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px 34px}
-/* 기증: 구간 머리의 제목과 같은 세로선에 글을 맞춘다 */
-.give-w{display:grid;grid-template-columns:19% minmax(0,1fr);gap:0 24px;padding:0 var(--pad)}.give-w>*{grid-column:2}
-.give-w>p{font-size:19px;max-width:30em;margin-bottom:16px}
-.sheet{width:min(760px,100%);margin:auto;padding:0 clamp(20px,4vw,48px) 44px;background:#0e1728;max-height:100dvh;overflow:auto}
-.sheet h2{font-size:32px}
-.give-f{display:grid;gap:24px;margin-top:26px;justify-items:start}
-.give-f fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 26px}.give-f legend,.give-f p>label{font-size:14px;color:var(--dim)}
-.give-f fieldset label{display:inline-flex;align-items:center;gap:9px;min-height:48px;font-size:18px}
-.give-f input[type=radio]{appearance:none;width:22px;height:22px;flex:none;border:2px solid #6b82ad;border-radius:50%;background:transparent}
-.give-f input[type=radio]:checked{border-color:var(--lamp);background:radial-gradient(circle,var(--lamp) 0 5px,transparent 5.8px)}
-.give-f p{width:100%}.give-f select{min-height:52px;font-size:20px;width:100%;background:linear-gradient(#6b82ad,#6b82ad) 0 100%/100% 1px no-repeat}
-.give-o{color:var(--lamp);min-height:28px}.err{display:block;color:var(--lamp);font-size:16px;margin-top:6px}
 
 /* ---------- 50주년: 어두운 파랑 면으로 끝을 알린다 ---------- */
 .y28{background:var(--deep);padding-bottom:clamp(56px,6vw,88px)}
@@ -235,8 +245,10 @@ select option{background:#0f1728;color:var(--ink);font-size:16px}
 .news h3{font-size:16px;font-weight:700;color:#dbe7fb;min-height:44px;display:flex;align-items:center}
 .news li{font-size:19px;padding:11px 0;border-top:1px solid rgb(255 255 255/.28)}
 .ebook{display:flex;flex-direction:column;align-items:flex-start;gap:26px}
-.bk{width:min(230px,56vw);aspect-ratio:3/4;background:linear-gradient(90deg,#0c1424 0 5%,#070b14 6%,#0f1728 9%);padding:24px 22px 20px 34px;display:flex;flex-direction:column;font-weight:700;font-size:24px;line-height:1.36;letter-spacing:-.02em}
-.y28 .send{background:#fff;color:var(--deep);min-width:230px}.y28 .send:hover{background:#dbe7fb}
+/* 50년사 목업: 책과 책등만 오려 둔 그림이라 배경이 비친다 */
+.bk{width:min(350px,100%);height:auto;margin-top:-8px}
+@media(max-width:760px){.bk{width:min(300px,100%)}}
+.y28 .send{background:#fff;color:var(--deep);min-width:min(280px,100%)}.y28 .send:hover{background:#dbe7fb}
 .y28 :focus-visible{outline-color:#fff}.st-all :focus-visible{outline-color:#fff}
 .foot{border-top:0}
 .book{width:min(980px,100%);margin:auto;background:#0e1728;padding:0 clamp(20px,4vw,50px) 30px;max-height:100dvh;overflow:auto}
@@ -249,20 +261,20 @@ select option{background:#0f1728;color:var(--ink);font-size:16px}
 /* ---------- 좁은 화면 ---------- */
 @media(max-width:1000px){
 .sec-h{grid-template-columns:minmax(0,1fr) auto;gap:2px 20px}.sec-h>p{grid-column:1/-1;font-size:15px}
-.it{grid-template-columns:minmax(0,1fr)}
-.it-im{inset:0 0 auto;height:66%}.it-im img{height:100%;object-position:34% 50%}
-.it-im::after{background:linear-gradient(transparent 40%,rgb(7 11 20/.7) 74%,var(--bg))}
 /* 장면: 사진, 연도와 시대 이름, 카피, 기록의 차례로 쌓는다. 칸 높이를 정해 두어 장면이 바뀌어도 자리가 같다 */
 .lay{--sayh:clamp(64px,15vh,136px);grid-template-columns:minmax(0,1fr);align-content:end;padding-bottom:calc(var(--bar) + 20px)}
-/* 사진은 구간 표시 바로 아래에서 시작한다. 사진 속 글자가 머리글 뒤에 들어가지 않는다. --h는 사진의 아래 끝 */
-.shot,.beat.b0 .shot,.beat.b2 .shot{--h:62%;--f:52%;top:calc(var(--top) + 45px);height:calc(var(--h) - var(--top) - 45px);width:100%;-webkit-mask:linear-gradient(#000 var(--f),transparent);mask:linear-gradient(#000 var(--f),transparent)}
+/* 사진은 머리글 바로 아래에서 시작한다. 사진 속 글자가 머리글 뒤에 들어가지 않는다. --h는 사진의 아래 끝 */
+.shot,.beat.b0 .shot,.beat.b2 .shot{--h:62%;--f:52%;top:var(--top);height:calc(var(--h) - var(--top));width:100%;-webkit-mask:linear-gradient(#000 var(--f),transparent);mask:linear-gradient(#000 var(--f),transparent)}
 .shot img{left:-14%;width:128%;transform:translateX(calc(9% - 18%*var(--p)))}
 .b4 .shot{--h:60%}
 .side .shot{width:100%;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
 .beat::before{inset:40% 0 0;background:rgb(7 11 20/.55)}
 .yr .num{font-size:min(26vw,17vh)}
 .copy{font-size:min(6.4vw,40px);margin-top:16px;min-height:2.6em;max-width:none}
-.say{justify-content:flex-start;margin-top:14px}.now::before{display:none}
+.say{justify-content:flex-start;margin:14px 0 0}
+/* 좁은 화면에서는 연도 자의 시대 이름과 같은 줄, 오른쪽 끝 */
+.r-go{left:auto;right:var(--pad);bottom:var(--bar);font-size:15px}
+.find-m{margin-top:32px}.now::before{display:none}
 .now li{font-size:16px;padding-top:9px}.now .mj span{font-size:17px}
 .find-o{grid-template-columns:minmax(0,1fr);gap:36px}
 .dial-b{gap:0 22px}.dial-in{--w:64vw}.dial span{font-size:24vw}
@@ -276,18 +288,14 @@ select option{background:#0f1728;color:var(--ink);font-size:16px}
 .msgs li:nth-child(1) span{font-size:27px}.msgs li:nth-child(1){width:100%}
 .msgs li:is(:nth-child(4),:nth-child(9),:nth-child(11)) span{font-size:21px}.msgs li:nth-child(6) span{font-size:24px}
 .msgs button::before{margin:10px 0 12px 6px}
-.msg-f{grid-template-columns:1fr}:is(.msg-f,.give-f) .send{justify-self:stretch}
-.give-w{grid-template-columns:minmax(0,1fr)}.give-w>*{grid-column:1}
+.msg-f{grid-template-columns:1fr}.msg-f .send{justify-self:stretch}
 .y28-in{grid-template-columns:1fr 1fr}
 .bk-p{grid-template-columns:1fr;gap:20px;align-content:start}.bk-p b{font-size:22vw}
 }
 @media(max-width:760px){
-.here a{font-size:14px}.here ol{gap:0 18px}
 .p-home .r-in em{bottom:56px}
-.it{padding-bottom:30px;gap:14px}.it h1{font-size:min(13.4vw,64px)}.it h1 br{display:inline}
-.it-l>p{font-size:16px}.it-l{display:contents}.it-l>p{order:1}.it-r{order:2}.it-dn{order:3;margin:0}
-.it-f div{height:60px}.it-f input{font-size:19px;padding:0 16px}.it-f button{min-width:80px;font-size:18px;margin:5px}
-.it-f label{font-size:15px;margin-bottom:8px}.it-w{gap:0 16px;margin-top:4px}.it-w ul{gap:0 16px}.it-w,.it-w a{font-size:16px}
+html .r-go,html:not(.walking) .r-go{bottom:60px;align-items:flex-end;line-height:1.1}html:not(.walking){--bar:106px}
+.find-m .go{margin-left:0}
 .yr{gap:12px}.era-h{font-size:clamp(19px,5.5vw,30px);}.era-h br{display:inline}.era-h small{display:block;font-size:14px;margin:0 0 5px}
 .sec-h .go{grid-column:1/-1;font-size:17px}
 .rail{gap:0 18px}.st .num{font-size:36px;margin-top:20px}.st strong{font-size:21px;margin-top:12px}
@@ -295,7 +303,7 @@ select option{background:#0f1728;color:var(--ink);font-size:16px}
 .st-go{gap:20px}.st-go .num{font-size:92px}.st-go .go{font-size:20px}.st-all ul{align-self:stretch;margin:0}.st-all li a{font-size:16px;min-height:44px;padding:8px 0}
 .y28-in{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:374px){.it-w,.it-w ul{gap:0 13px}.dial-b{gap:0 8px}.dial-b button{min-width:60px}}
+@media(max-width:374px){.dial-b{gap:0 8px}.dial-b button{min-width:60px}}
 /* 키가 작은 화면: 무대에 앉은 사람들의 밝은 무릎이 연도 뒤에 오지 않게 */
 @media(max-height:780px){.b3 .shot{--h:60%;--f:56%}}
 /* 이야기 구간이 화면 한 장을 넘지 않게 */
@@ -303,9 +311,8 @@ select option{background:#0f1728;color:var(--ink);font-size:16px}
 /* 키가 작은 휴대폰 */
 @media(max-width:1000px) and (max-height:740px){
 .lay{padding-bottom:calc(var(--bar) + 10px)}.shot,.beat.b0 .shot,.beat.b2 .shot{--h:58%}.b3 .shot{--h:54%}
-.it-l>p{font-size:15px;line-height:1.55}.it{gap:10px;padding-bottom:16px}.it h1{font-size:min(12vw,56px)}
 }
-/* 키가 작은 휴대폰: 이야기 구간이 구간 표시 아래 한 장에 들어오게 사진을 낮추고 마지막 칸을 줄인다. 50주년 사진의 얼굴이 사진 이름에 가리지 않게 올린다 */
+/* 키가 작은 휴대폰: 이야기 구간이 머리글 아래 한 장에 들어오게 사진을 낮추고 마지막 칸을 줄인다. 50주년 사진의 얼굴이 사진 이름에 가리지 않게 올린다 */
 @media(max-width:760px) and (max-height:740px){
 .beat.b7 .shot{--h:52%}.b7{--y:100%}
 .stories{--sp:24px;scroll-margin-top:calc(6px - var(--sp))}.stories .sec-h{padding-top:12px;margin-bottom:14px}.stories .sec-h h2{font-size:min(30px,7.2vw)}
@@ -314,9 +321,6 @@ select option{background:#0f1728;color:var(--ink);font-size:16px}
 }
 /* 가로로 눕힌 휴대폰(걷기를 끈 상태): 사진 위에 글을 두 칸으로 */
 @media(max-height:479px){
-/* 높이가 모자라 구간 표시는 맨 위에만 둔다 */
-html{scroll-padding-top:72px}.here,.clear .here{position:absolute;background:rgb(7 11 20/.72)}#intro,#walk{scroll-margin-top:-72px}
-.p-home .top::before{inset:0 0 -20px}
 .beat{min-height:max(100svh,350px)}.shot,.beat.b0 .shot,.beat.b2 .shot{--h:100%;top:0;height:100%}.b2{--y:8%}.b3{--y:62%}.b4{--y:80%}.b6{--y:76%}
 .beat::before{inset:0;background:linear-gradient(90deg,rgb(7 11 20/.8),rgb(7 11 20/.62));-webkit-mask:none;mask:none}
 .lay{--sayh:auto;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);padding-top:calc(var(--top) + 12px)}
@@ -324,9 +328,28 @@ html{scroll-padding-top:72px}.here,.clear .here{position:absolute;background:rgb
 .now li{font-size:15px}
 .rail{--cw:min(78vw,300px)}
 }
-@media(max-height:479px) and (min-width:560px){.it{grid-template-columns:4fr 6fr;padding-top:130px;padding-bottom:20px}.it h1{font-size:44px}.it h1 br{display:none}.it-l{display:block}}
-/* 400%까지 확대한 화면: 한 줄로 쌓는다. 연도 자와 구간 표시는 붙잡아 두지 않는다 */
+/* 눕힌 화면은 높이가 모자라 자의 오른쪽 끝에 나란히 놓는다 */
+@media(max-height:479px) and (min-width:560px){html:not(.walking){--bar:76px}html:not(.walking) .r-go{position:static;order:3;flex:none;align-self:center;margin:0 14px 0 6px}}
+/* 400%까지 확대한 화면: 한 줄로 쌓는다. 연도 자는 붙잡아 두지 않는다 */
 @media(max-height:479px) and (max-width:559px){
 .beat{min-height:0}.lay{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:40px}
 html:not(.walking) .ruler{position:relative}
+}
+
+/* ---------- 캠퍼스의 시간: 3D 화면 그림 한 장. 그림을 눌러도 간다 ---------- */
+.cam{padding-bottom:0}.cam-d{margin-top:10px;color:var(--soft);font-size:var(--t-read)}
+.cam-im{width:100%;aspect-ratio:2/1;max-height:78vh;object-fit:cover}
+.cam .go::before{content:"";position:absolute;inset:0}
+@media(max-width:760px){.cam-im{aspect-ratio:5/4;object-position:48% 50%}}
+
+/* ---------- 처음 화면, 좁은 폭 ---------- */
+@media(max-width:999px){.intro{--ts:min(8.8vw,var(--vh)/9);--g:min(var(--vh)/950,1px);--at:calc(var(--top) + 78*var(--g))}}
+/* 세워 놓은 화면: 남는 높이만큼 호와 글을 내려 놓는다 */
+@media(max-aspect-ratio:1/1){.intro{--ts:min(8.8vw,86px);--g:min(var(--vh)/950,1.25px);--at:calc(var(--top) + var(--vh)*.11)}}
+/* 휴대폰: 호를 더 크게 그려 완만하게 하고 가운데 세 점만 */
+@media(max-width:760px){
+.intro{--r:100vw}
+.it-y :is([class$="2"],[class$="3"]){display:none}
+.it-im{inset:0}.it-im img{object-position:47% 40%}
+.it-f{width:min(100%,520px)}
 }

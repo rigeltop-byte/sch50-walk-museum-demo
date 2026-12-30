@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 var $=U.$,$$=U.$$,esc=U.esc,S=window.SCH,root=document.documentElement;
-var dlg,box,cur,shown,opener,title0,base,pushed=false,back=false,next=null,nth=0,last='';
+var dlg,box,cur,shown,opener,title0,base,pushed=false,back=false,next=null,nth=0,last='',ids=[];   /* ids: 이전·다음으로 넘기는 순서 */
 
 /* ---------- 내용 ---------- */
 function local(){return location.protocol==='file:'}   /* 내 컴퓨터에서 연 화면의 주소는 남에게 보내도 열리지 않는다 */
@@ -13,7 +13,7 @@ function addr(id){return new URL(U.to.rec(id),location.href).href}
 /* 자료 설명과 사진 속 모습을 적은 글은 다른 것이다. 설명이 없으면 대체 글을 「사진에 보이는 것」이라는 이름으로 그대로 보인다 */
 function told(r,p){return r.desc?'<p class="rm-d">'+esc(r.desc)+'</p>':p&&p.alt?'<div class="rm-see"><h3>사진에 보이는 것</h3><p>'+esc(p.alt)+'</p></div>':''}
 /* 이용 조건이 정해진 사진은 사진이 보이는 자리마다 출처를 적는다 */
-function credit(r,c){return r.license?'<span class="'+c+'"><span class="vh">사진 출처 </span>'+esc(r.source).replace(/CC [^,]+$/,'<span style="white-space:nowrap">$&</span>')+'</span>':''}
+function credit(r,c){return r.license?'<span class="'+c+'"><span class="vh">사진 출처 </span>'+esc(U.credit(r)).replace(/CC [^,]+$/,'<span style="white-space:nowrap">$&</span>')+'</span>':''}
 /* 그림 없는 문서와 간행물. 큰 카드에는 내용 줄을, 없으면 자료 정보에 있는 값을 적는다 */
 function sheet(r,big){var c=r.card||[r.title],l=r.lines||[['시기',U.when(r)],['장소',r.place||r.places.join(', ')],['소장처',r.holder]].filter(function(x){return x[1]}).map(function(x){return x.join(' ')});
   return '<span class="rm-sheet"><b>'+esc(c[0])+'</b>'+(c[1]?'<span>'+esc(c[1])+'</span>':'')+(big?'<small>'+l.map(function(t){return '<i>'+esc(t)+'</i>'}).join('')+'</small>':'')+'</span>'}
@@ -38,8 +38,10 @@ function similar(id){
   return '<section aria-labelledby="rm-sh"><h3 id="rm-sh">비슷한 자료</h3><ul class="rm-s">'+l.map(function(x){var p=S.pics[x.photo],twin=S.records.filter(function(y){return y.title===x.title}).length>1;
     return '<li><a class="lit-card" href="'+U.to.record(x.id)+'">'+(p?'<span class="rm-t"><span class="lit"'+(p.max?' style="max-width:'+p.max+'px"':'')+'><img src="'+U.src(x.photo,'o',1)+'" alt="" loading="lazy" decoding="async" style="object-position:'+p.pos+'"></span></span>':'<span class="rm-t">'+sheet(x)+'</span>')+'<b>'+esc(x.title)+'</b><span class="yn">'+esc(U.when(x))+'</span>'+credit(x,'rm-k')+(twin&&p?'<span class="vh">'+esc(p.alt)+'</span>':'')+'</a></li>'}).join('')+'</ul></section>';
 }
+/* 캠퍼스 지도에 있는 건물이면 지도로 가는 연결 */
+function maps(r){var l=r.places.map(U.onCampus).filter(Boolean);return l.map(function(b){return '&nbsp; <a class="rm-in rm-map" href="'+U.to.campus(b)+'">'+(l.length>1?esc(b)+' ':'')+'지도에서 보기</a>'}).join('')}
 function html(r){
-  var p=S.pics[r.photo],info=U.info(r).filter(function(x){return x[0]!=='이용 조건'}).concat(r.license?[['이용 조건',r.license]]:[]).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('');
+  var p=S.pics[r.photo],info=U.info(r).filter(function(x){return x[0]!=='이용 조건'}).concat(r.license?[['이용 조건',r.license]]:[]).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+(x[0]==='장소'?maps(r):'')+'</dd>'}).join('');
   if(!r.license)info+='<dt>이용 조건</dt><dd>이용하려면 출처를 함께 적어 주세요. <a class="rm-in" href="guide.html#terms">이용 안내</a></dd>';
   return bar(r.type)+photo(r,p)+'<div class="rm-b"><h2 id="rm-h" tabindex="-1">'+esc(r.title)+'</h2>'+told(r,p)+
     '<section aria-label="자료 정보"><dl class="rm-i">'+info+'</dl></section>'+related(r.id)+similar(r.id)+
@@ -48,7 +50,26 @@ function html(r){
     '<p class="rm-ok" tabindex="-1" hidden><b>접수했습니다.</b> 알려 주신 내용은 확인을 거쳐 자료 정보에 보태겠습니다.</p></div></div>'+
     '<div class="rm-a">'+(r.download?'<button type="button" class="btn on" data-rm="down">내려받기</button>':'')+'<button type="button" class="btn" data-rm="cite">출처 복사</button><button type="button" class="btn" data-rm="share">공유하기</button><button type="button" class="rm-n" data-rm="next" hidden><span></span></button></div>';
 }
-function bar(t){return '<div class="rm-bar"><p>'+esc(t)+'</p><button type="button" class="rm-less" data-rm="big">작게 보기</button><button type="button" class="rm-c" data-close>닫기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>'}
+function bar(t){return '<div class="rm-bar"><p>'+esc(t)+'</p><button type="button" class="rm-less" data-rm="big">작게 보기</button>'+turn()+'<button type="button" class="rm-c" data-close>닫기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>'}
+/* 이전 자료, 다음 자료. 창을 연 목록의 순서이고 처음과 끝에서는 꺼진다 */
+function turn(){
+  var i=ids.indexOf(cur);if(ids.length<2||i<0)return '';
+  function b(d,t){return '<button type="button" data-rm="'+(d<0?'prev':'next1')+'"'+(ids[i+d]?'':' disabled')+'>'+(d<0?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2 4.5 8l6 6"/></svg>':'')+t+(d>0?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 2 6 6-6 6"/></svg>':'')+'</button>'}
+  return '<div class="rm-nv" role="group" aria-label="자료 넘겨 보기">'+b(-1,'이전 자료')+'<span class="yn"><span class="vh">'+ids.length+'건 가운데 '+(i+1)+'번째</span><span aria-hidden="true">'+(i+1)+' / '+ids.length+'</span></span>'+b(1,'다음 자료')+'</div>';
+}
+/* 순서: 기록관과 검색은 결과의 순서(U.recordList), 다른 화면은 화면에 놓인 순서 */
+function order(id){
+  var l=U.recordList?U.recordList():[];
+  if(l.indexOf(id)<0)l=$$('main a[href]').filter(function(a){return a.getClientRects().length}).map(idOf).filter(function(x,i,o){return x&&U.record(x)&&o.indexOf(x)===i});
+  return l.indexOf(id)<0?[id]:l;
+}
+function step(d,b){
+  var id=ids[ids.indexOf(cur)+d],z=dlg.classList.contains('zoom'),v;if(!id)return;
+  put('replaceState',id,pushed);draw(id);
+  if(z&&$('button.rm-ph',box))big();   /* 크게 보던 중이면 다음 사진도 크게 */
+  if(b){var l=[$('[data-rm='+b+']',box)].concat($$('.rm-nv button',box)).filter(function(x){return x&&!x.disabled})[0];if(l)l.focus({preventScroll:true})}
+  v=$('.live',dlg);if(v&&(b||z)){v.textContent='';setTimeout(function(){v.textContent=shown.title+', '+(ids.indexOf(cur)+1)+'번째 자료'},60)}
+}
 function none(){return bar('자료')+'<div class="rm-b"><h2 id="rm-h" tabindex="-1">자료를 찾지 못했습니다</h2><p class="rm-d">주소에 적힌 자료가 기록관에 없습니다. 기록관에서 낱말로 다시 찾아보세요.</p><p><a class="btn" href="archive.html">전체 자료 보기</a></p></div>'}
 
 /* ---------- 열고 닫기 ---------- */
@@ -61,7 +82,9 @@ function make(){
   dlg.addEventListener('scroll',edge,{capture:true,passive:true});addEventListener('resize',edge);document.fonts.ready.then(edge);dlg.addEventListener('keydown',keys);dlg.addEventListener('close',closed);
 }
 function draw(id){
-  var r=U.record(id);shown=r;cur=id;
+  var r=U.record(id);
+  if(ids.indexOf(id)<0)ids.splice(ids.indexOf(cur)+1,0,id);   /* 목록에 없는 비슷한 자료로 옮겨 가면 보던 자료 바로 뒤에 둔다. 「이전 자료」로 돌아온다 */
+  shown=r;cur=id;
   dlg.classList.remove('zoom');dlg.classList.toggle('none',!r);box.innerHTML=r?html(r):none();
   box.scrollTop=0;document.title=(r?r.title:'자료를 찾지 못했습니다')+' | 순천향기록관 | 순천향대학교 50주년 디지털 역사관';
   $('#rm-h').focus({preventScroll:true});edge();
@@ -87,7 +110,7 @@ function open(id,from,quiet){
   if(back){next=[id,from];return}   /* 바로 앞의 닫기가 주소를 되돌리는 중이면 그 뒤에 연다 */
   make();
   if(dlg.open){put('replaceState',id,pushed);draw(id);return}
-  opener=from||null;nth=from?Math.max(0,same(id).indexOf(from)):0;title0=document.title;base=here('');
+  ids=order(id);cur=null;opener=from||null;nth=from?Math.max(0,same(id).indexOf(from)):0;title0=document.title;base=here('');
   if(!quiet)pushed=put('pushState',id,true);
   if(root.clientWidth<innerWidth)root.style.scrollbarGutter='stable';
   U.open('rm');draw(id);
@@ -105,7 +128,8 @@ function closed(){
 /* 누른 곳으로 초점을 돌려준다. 뒤로 가기에 화면이 다시 그려져 누른 연결이 사라졌으면 같은 자리의 연결을 찾는다 */
 function same(id){return $$('main a[href]').filter(function(a){return idOf(a)===id&&a.getClientRects().length})}
 function home(){
-  var l,t=opener&&opener.isConnected&&opener.getClientRects().length?opener:(l=same(opener?idOf(opener):last),l[nth]||l[0]);
+  var l,o=opener&&idOf(opener)!==last&&same(last)[0],t=o||(opener&&opener.isConnected&&opener.getClientRects().length?opener:(l=same(opener?idOf(opener):last),l[nth]||l[0]));   /* 넘겨 보다 닫았으면 마지막에 본 자료의 연결로 */
+  if(o){l=o.getBoundingClientRect();if(l.bottom<90||l.top>innerHeight-40)o.scrollIntoView({block:'center',behavior:'instant'})}
   if(!t){t=$('main h1')||$('main');if(t&&!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1')}
   if(t)t.focus({preventScroll:true});
 }
@@ -131,7 +155,7 @@ addEventListener('click',function(e){
 });
 function inside(e){
   var a=e.target.closest('a[href]'),b=e.target.closest('[data-rm]');
-  if(b)return ({big:big,down:down,more:more,next:next1,cite:function(){U.copy(U.cite(shown,local()?'':addr(cur)),'출처를 복사했습니다.')},share:function(){U.share(addr(cur))}})[b.dataset.rm]();
+  if(b)return ({big:big,down:down,more:more,next:next1,prev:function(){step(-1,'prev')},next1:function(){step(1,'next1')},cite:function(){U.copy(U.cite(shown,local()?'':addr(cur)),'출처를 복사했습니다.')},share:function(){U.share(addr(cur))}})[b.dataset.rm]();
   if(!a)return;
   e.stopPropagation();   /* 다른 화면으로 가는 동안 창을 연 채로 둔다. 뒤로 가기를 누르면 이 자료로 돌아온다 */
   if(!plain(e))return;
@@ -140,8 +164,9 @@ function inside(e){
 }
 function keys(e){
   if(e.key==='Escape'&&dlg.classList.contains('zoom')){e.preventDefault();big();return}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);return}
   if(e.key!=='Tab')return;
-  var l=$$('button,a[href],textarea,input',box).filter(function(x){return x.getClientRects().length}),f=l[0],z=l[l.length-1],on=document.activeElement;
+  var l=$$('button,a[href],textarea,input',box).filter(function(x){return x.getClientRects().length&&!x.disabled}),f=l[0],z=l[l.length-1],on=document.activeElement;
   if(e.shiftKey&&on===f){e.preventDefault();z.focus()}else if(!e.shiftKey&&on===z){e.preventDefault();f.focus()}
 }
 function big(){var on=dlg.classList.toggle('zoom'),p=$('.rm-p',box),b=$('.rm-ph',box);$('.rm-z',b).textContent=on?'작게 보기':'크게 보기';

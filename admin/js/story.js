@@ -1,7 +1,7 @@
 /* ④ 이야기 편집 */
 (function(){
 const {$,$$,esc,S,mark,IC,ERA,rec}=A,off=i=>!A.seen(rec(i))||rec(i).vs!=='open';
-const no=Math.min(50,Math.max(1,+(A.q.get('no')||5)||5)),s=D.stories[no-1],lib=no===5;
+const no=Math.min(50,Math.max(1,+(A.q.get('no')||5)||5)),s=D.stories[no-1],lib=no===5,key='story'+no;
 const LIB='도서관 연혁, 순천향대학교 중앙도서관',BOOK='『순천향사람들 이야기』, 순천향대학교 출판부, 2010',AW='한국건축문화대상 수상작 정보, 건축공간연구원';
 const REF=lib?D.body.refs:[];
 /* 본문은 방문자 화면의 원고와 같은 값. 단락마다 고른 출처만 이 화면에서 정한다 */
@@ -49,7 +49,8 @@ function side(){
  const ps=B.map((b,i)=>[b,i]).filter(x=>x[0].k==='para'&&!x[0].sub);
  $('#toc').innerHTML=ps.map((x,i)=>'<li><button type="button" data-j="'+x[1]+'"><span class="dim">'+(i+1)+'</span>'+esc(x[0].h||'제목 없음')+(x[0].s?'':'<span class="miss" style="margin-left:auto">출처 없음</span>')+'</button></li>').join('')||'<li class="dim" style="padding:10px 0">단락을 쓰면 목차가 저절로 만들어집니다.</li>';
  $('#lk').innerHTML=LK.map((l,i)=>'<li>'+(l[2]?'<img src="img/'+l[2]+'.webp" alt="">':'')+'<span><span class="dim sm">'+l[0]+'</span><br><b style="font-weight:600">'+esc(l[1])+'</b>'+'</span><button type="button" class="ic" data-u="'+i+'" aria-label="'+esc(l[1])+' 연결 빼기">×</button></li>').join('');
- const p=D.stories[no-2],n=D.stories[no];
+ const L=A.order(),at=L.indexOf(no),p=D.stories[(L[at-1]||0)-1],n=D.stories[(L[at+1]||0)-1];
+ $('#nos').innerHTML='<dt>번호</dt><dd><b>'+no+'</b></dd><dt>주소</dt><dd>story.html?no='+no+'</dd><dt>순서</dt><dd><b>'+(at+1)+'</b>번째</dd>';$('#pbx').innerHTML=A.pubbox(key);
  $('#pn').innerHTML=(p?'이전 <a href="story.html?no='+p[0]+'">'+esc(p[1])+'</a><br>':'')+(n?'다음 <a href="story.html?no='+n[0]+'">'+esc(n[1])+'</a>':'');
 }
 function state(){
@@ -93,13 +94,16 @@ $('#cv').addEventListener('drop',e=>{const b=e.target.closest('.blk[draggable]')
 $('#cv').addEventListener('dragend',()=>{from=null;$$('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
 $('#er-s').onchange=e=>{s[4]=+e.target.value;draw()};$('#tp-s').onchange=e=>{topic=e.target.value;state()};
 $('#lk-s').onchange=e=>{const n=e.target.value;if(n&&!LK.some(l=>l[1]===n)){LK.splice(1,0,['이끈 사람들',n,'p_'+PPL[n]]);draw();A.toast(A.jo(n,'을','를')+' 연결했습니다.')}e.target.value=''};
-const list=()=>{const q=$('#sq').value.trim();$('#sl').innerHTML=D.stories.filter(x=>x[1].includes(q)).map(x=>'<tr><td>'+x[0]+'</td><td><a class="n" href="story.html?no='+x[0]+'">'+esc(x[1])+'</a></td><td>'+x[2]+'</td><td>'+ERA[x[4]][0]+'</td><td>'+(x[0]===5?'<span class="tag a">쓰는 중</span>':'<span class="dim">없음</span>')+'</td></tr>').join('')};
+const list=()=>{const q=$('#sq').value.trim(),L=A.order();$('#sl').innerHTML=L.map((k,i)=>[D.stories[k-1],i]).filter(x=>x[0][1].includes(q)).map(([x,i])=>'<tr><td class="odr"><b>'+(i+1)+'</b><button type="button" class="ic" data-o="'+i+',-1" aria-label="'+esc(x[1])+' 앞으로"'+(i&&!q?'':' disabled')+'>↑</button><button type="button" class="ic" data-o="'+i+',1" aria-label="'+esc(x[1])+' 뒤로"'+(i<L.length-1&&!q?'':' disabled')+'>↓</button></td><td>'+x[0]+'</td><td><a class="n" href="story.html?no='+x[0]+'">'+esc(x[1])+'</a></td><td>'+x[2]+'</td><td>'+ERA[x[4]][0]+'</td><td>'+(x[0]===5?'<span class="tag a">쓰는 중</span>':'<span class="dim">없음</span>')+'</td></tr>').join('')};
 $('#sq').oninput=list;list();
-$('#open-l').onclick=()=>$('#dl').showModal();if(location.hash==='#list')$('#dl').showModal();
+/* 순서만 바꾼다. 번호와 주소는 그대로다 */
+$('#sl').onclick=e=>{const o=e.target.dataset.o;if(!o)return;const[i,k]=o.split(',').map(Number),L=A.order().slice(),x=L.splice(i,1)[0];L.splice(i+k,0,x);S.so=L;A.save();list();side();const f=$('[data-o="'+(i+k)+','+k+'"]');(f&&!f.disabled?f:$('[data-o="'+(i+k)+','+(-k)+'"]')).focus();A.toast('순서를 바꾸었습니다. 번호와 주소는 그대로입니다.')};
+let so0=(S.so||[]).join();$('#dl').addEventListener('close',()=>{const c=(S.so||[]).join();if(c!==so0){so0=c;A.addLog('이야기','50개 이야기 순서','','','순서를 바꿈. 번호와 주소는 그대로')}});
+$('#odr').onclick=$('#open-l').onclick=()=>$('#dl').showModal();if(location.hash==='#list')$('#dl').showModal();
 $('#pkg').innerHTML=D.recs.filter(r=>r.im&&!off(r.id)).map(r=>'<button type="button" data-im="'+r.id+'"><img src="img/'+r.id+'.webp" alt="" loading="lazy">'+esc(r.t)+'<br><span class="dim">'+esc(A.day(r))+'</span></button>').join('');
 $('#rq').onclick=()=>{const k='story'+no,ck=state(),bk=A.back(k),cnt=t=>B.filter(b=>b.k===t).length;
  A.send({id:k,kind:'이야기',t:s[1],img:B[0].im,link:'story.html?no='+no,ch:[['질문','비어 있음',B[0].q||'비어 있음'],['시대와 주제',era0+', 주제 고르지 않음',ERA[s[4]][0]+', '+(topic||'주제 고르지 않음')],['본문','비어 있음','단락 '+B.filter(b=>b.k==='para'&&!b.sub).length+'개, 사료 이미지 '+(cnt('img')+cnt('two')*2)+'장, 문서 카드 '+cnt('doc')+'개, 인용 '+cnt('quote')+'개']],
   note:ck.every(x=>x[1])?'모든 단락에 출처를 적었습니다.':'원고를 확인해 주세요.',past:bk?'지난 요청은 '+bk[0].slice(0,10)+'에 돌려보냈습니다. '+bk[6]:'',ok:ck.map(x=>[x[0]+(x[1]?'':': 보완할 것이 있습니다'),x[1]])});state()};
 if(A.q.get('v')==='p'){view='p';press()}
-draw();document.addEventListener('role',state);
+draw();document.addEventListener('role',()=>{state();side()});document.addEventListener('down',draw);
 })();

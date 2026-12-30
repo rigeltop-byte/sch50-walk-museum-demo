@@ -68,7 +68,12 @@ function see(){
   return '<section class="see"><h2 class="t-h2">함께 보기</h2><ul>'+
    (v.year?'<li><a href="'+U.to.year(v.year)+'"><b class="see-n num" aria-hidden="true">'+v.year+'</b><small>이 시기 연혁</small><strong class="go">'+v.year+'년</strong></a></li>':'')+
    (p?'<li class="see-p"><a class="lit-card" href="'+U.to.leader(v.leader)+'">'+U.portrait(v.leader,{alt:''})+'<small>이끈 사람들</small><strong class="go">'+esc(p.name)+'</strong></a></li>':'')+
-   (v.shine?'<li class="see-s"><a href="soon.html?m=shine"><b aria-hidden="true"></b><strong class="go">순천향을 빛낸 사람들</strong></a></li>':'')+'</ul></section>';
+   (v.shine?'<li class="see-s"><a href="soon.html?m=shine"><b aria-hidden="true"></b><strong class="go">순천향을 빛낸 사람들</strong></a></li>':'')+'</ul></section>'+where();
+}
+/* 이야기의 장소: 캠퍼스 지도에 있는 건물이 잡힐 때만 */
+function where(){
+  var l=U.storyPlaces(s);
+  return l.length?'<div class="at"><h2 class="t-h3">이야기의 장소</h2><p>'+l.map(function(b){return '<a class="go" href="'+U.to.campus(b)+'">'+esc(b)+', 지도에서 보기</a>'}).join('')+'</p></div>':'';
 }
 
 /* ---------- 원고가 아직 없는 이야기 ---------- */
@@ -76,7 +81,7 @@ function brief(){
   var l=s.events.map(U.event),own=l.length,y=own?l[0].year:Math.max(s.year,/^\d{4}년대|^\d{4}~\d{4}년대/.test(s.when)?U.era(s.era).from:0);
   if(!own)l=U.events({year:y}).slice(0,4);
   return '<div class="brief"><div class="b-l"><p>이 이야기의 원고는 준비 중입니다.</p><button type="button" class="btn" data-share>공유하기</button></div>'+
-   '<section class="b-r"><h2 class="t-h3">이 시기 연혁</h2><ol>'+l.map(function(e){return '<li><a href="'+U.to.year(e.year)+'"><time>'+e.date+'</time><span>'+esc(e.title)+'</span></a></li>'}).join('')+'</ol><a class="go" href="'+U.to.year(y)+'">'+y+'년 연혁 보기</a></section></div>';
+   '<section class="b-r"><h2 class="t-h3">이 시기 연혁</h2><ol>'+l.map(function(e){return '<li><a href="'+U.to.year(e.year)+'"><time>'+e.date+'</time><span>'+esc(e.title)+'</span></a></li>'}).join('')+'</ol><a class="go" href="'+U.to.year(y)+'">'+y+'년 연혁 보기</a>'+where()+'</section></div>';
 }
 
 /* ---------- 이전, 다음. 연도 순, 같은 해는 번호 순 ---------- */

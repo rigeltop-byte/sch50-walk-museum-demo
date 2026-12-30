@@ -2,9 +2,9 @@
 (function(){
 const {$,$$,esc,S,mark,vmark,IC,ERA,eraOf,rec,LIST,VS,day,check}=A;
 const isNew=A.q.has('new')||A.q.get('id')==='new';
-const BLANK={id:'',no:'',t:'',d:'',dt:'',es:0,ty:'',kd:'',ex:'',du:'',bk:0,pl:'',cr:'',ho:'',so:'',aq:'확인 중',of:'',de:'',al:'',rs:'확인 중',rh:'',ut:'이용하려면 출처를 함께 적어 주세요.',fc:0,pv:0,cs:[],vs:'closed',vr:'',dl:0,kw:[],pf:[],pe:[],og:[],sp:[],sr:'',ro:{},st:'draft',im:0,sc:0,sz:'',df:0};
+const BLANK={id:'',no:'',t:'',d:'',dt:'',es:0,ty:'',kd:'',ex:'',du:'',bk:0,pl:'',cr:'',ho:'',so:'',fn:'',fw:'',aq:'확인 중',of:'',de:'',al:'',rs:'확인 중',rh:'',ut:'이용하려면 출처를 함께 적어 주세요.',fc:0,pv:0,cs:[],vs:'closed',vr:'',dl:0,kw:[],pf:[],pe:[],og:[],sp:[],sr:'',ro:{},st:'draft',im:0,sc:0,sz:'',df:0};
 let r=isNew?Object.assign(JSON.parse(JSON.stringify(BLANK)),{_b:JSON.parse(JSON.stringify(BLANK)),_new:1}):rec(A.q.get('id'))||rec('cornell_1954');
-let hasImg=!!r.im,orig='',changed=false;
+let hasImg=!!r.im,changed=false;
 if(!r.cs)r.cs=[];
 
 /* ---- 채우기 ---- */
@@ -23,7 +23,7 @@ else{$('#view').innerHTML=isNew?'<div class="pickin"><b>사진이나 문서 파�
 
 /* ---- 연결 ---- */
 const tick=(id,l,max)=>{$('#'+id).innerHTML=l.map(x=>'<button type="button" data-v="'+x+'" aria-pressed="'+r[id].includes(x)+'">'+(r[id].includes(x)?IC.ok:'')+x+'</button>').join('')};
-const KN=()=>$('#kw-n').textContent=' '+r.kw.length+'개 고름. 1~5개까지 고릅니다';
+const KN=()=>{$('#kw-n').textContent=' '+r.kw.length+'개 고름. 1~5개까지 고릅니다';$('#pf-n').textContent=r.pf.length?' '+r.pf.length+'개 고름':' 고르지 않음'};
 tick('kw',LIST.kw);tick('pf',LIST.pf);KN();
 [['kw',5],['pf',4]].forEach(([id,max])=>$('#'+id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
  if(r[id].includes(v))r[id]=r[id].filter(x=>x!==v);else if(r[id].length>=max){A.toast('주제어는 다섯 개까지 고릅니다. 하나를 빼고 골라 주세요.');return}else r[id]=LIST[id].filter(x=>x===v||r[id].includes(x));
@@ -40,18 +40,18 @@ function drawCs(){
 }
 $('#cs').addEventListener('click',e=>{const d=e.target.dataset;
  if(d.cx!==undefined){r.cs.splice(+d.cx,1);drawCs();changed=true;draw();$('#csa').focus()}
- if(d.cf!==undefined){r.cs[+d.cf][3]='consent_form_sample.html';drawCs();changed=true;draw();$('#cs [data-consent]').focus();A.toast('시연용 보기 양식을 붙였습니다. 실제 화면에서는 파일을 고릅니다.')}
+ if(d.cf!==undefined){r.cs[+d.cf][3]='consent_form_sample.html';drawCs();changed=true;draw();$('#cs [data-consent]').focus();A.toast('보기 양식을 붙였습니다. 운영할 때는 받은 동의서 파일을 고릅니다.')}
  if(d.cw!==undefined)A.askWhy({title:'동의 중지 요청',text:'동의한 분이 중지를 요청하면 이 자료는 바로 비공개로 바뀌고 방문자 화면에서 빠집니다.',label:'요청받은 내용',go:'비공개로 바꾸기'},w=>{r.cs[+d.cw][4]=A.nowT().slice(0,10).replace(/\./g,'-');A.keep(r,r.id);A.stop(r.id,'동의 중지 요청. '+w);radio('vs','closed');drawCs();hist();draw();A.toast('비공개로 바꾸었습니다. 방문자 화면에서 바로 빠집니다.')})});
 $('#csa').onclick=()=>{r.cs.push(['','','','','']);drawCs();changed=true;draw();$('#ck'+(r.cs.length-1)).focus()};
 
 /* ---- 파일 ---- */
 function files(){
  const n=r.no||(r.ty?A.nextNo(r.ty):'자료번호');
- $('#fl').innerHTML='<tr><td><b>보존용</b></td><td>'+(orig?esc(n)+'_m <span class="dim sm">고른 파일 '+esc(orig)+'</span>':'<span class="dim">아직 올린 원본이 없습니다</span>')+'</td><td class="dim">원본 그대로</td><td style="text-align:right"><button type="button" class="b s" data-pick="file-m">'+(orig?'파일 바꾸기':'파일 고르기')+'</button></td></tr><tr><td><b>서비스용</b></td><td>'+(hasImg?esc(n)+'_w':'<span class="dim">아직 올린 파일이 없습니다</span>')+'</td><td>'+(hasImg&&r.sz?r.sz:'<span class="dim">없음</span>')+'</td><td style="text-align:right"><button type="button" class="b s" data-pick="file">'+(hasImg?'파일 바꾸기':'파일 고르기')+'</button></td></tr>';
+ $('#fl').innerHTML='<tr><td><b>보존용</b></td><td>'+(r.fn?esc(n)+'_m<br><span class="dim sm">원래 이름 '+esc(r.fn)+'</span>':'<span class="dim">아직 올린 원본이 없습니다</span>')+'</td><td class="dim">원본 그대로</td><td style="text-align:right"><button type="button" class="b s" data-pick="file-m">'+(r.fn?'파일 바꾸기':'파일 고르기')+'</button></td></tr><tr><td><b>서비스용</b></td><td>'+(hasImg?esc(n)+'_w<br><span class="dim sm">'+(r.fw?'원래 이름 '+esc(r.fw):'원래 이름이 아직 없습니다')+'</span>':'<span class="dim">아직 올린 파일이 없습니다</span>')+'</td><td>'+(hasImg&&r.sz?r.sz:'<span class="dim">없음</span>')+'</td><td style="text-align:right"><button type="button" class="b s" data-pick="file">'+(hasImg?'파일 바꾸기':'파일 고르기')+'</button></td></tr>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)$('#'+b.dataset.pick).click()});
-$('#file-m').onchange=e=>{const f=e.target.files[0];if(f){orig=f.name;changed=true;files();A.toast('보존용 원본을 골랐습니다.')}};
-$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!$('#im'))$('#view').innerHTML='<img id="im" alt="">';const i=$('#im');i.onload=()=>{r.sz=i.naturalWidth+' × '+i.naturalHeight;files();$('#sz').textContent='원본 '+r.sz};i.src=URL.createObjectURL(f);$('#vt').hidden=false;hasImg=true;changed=true;draw();files();A.toast('파일을 골랐습니다.')};
+$('#file-m').onchange=e=>{const f=e.target.files[0];if(f){r.fn=f.name;changed=true;files();draw();A.toast('보존용 원본을 골랐습니다. 원래 이름도 함께 남깁니다.')}};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!$('#im'))$('#view').innerHTML='<img id="im" alt="">';const i=$('#im');i.onload=()=>{r.sz=i.naturalWidth+' × '+i.naturalHeight;files();$('#sz').textContent='원본 '+r.sz};i.src=URL.createObjectURL(f);$('#vt').hidden=false;hasImg=true;r.fw=f.name;changed=true;draw();files();A.toast('파일을 골랐습니다. 원래 이름도 함께 남깁니다.')};
 
 /* ---- 칸에서 읽기 ---- */
 const val=i=>$('#'+i).value.trim(),rad=n=>($('[name='+n+']:checked')||{}).value||'';
@@ -76,19 +76,21 @@ function draw(){
  /* 승인 요청 전 확인표: 막는 것 셋은 늘 보이고, 알리는 것은 있는 것만 보인다 */
  $('#ck-b').innerHTML='<b>막는 것</b><ul class="chk">'+x.all.map(i=>'<li class="'+(i.bad?'stop':'')+'">'+(i.bad?IC.stop+'<button type="button" data-to="'+i.to+'">'+i.t+'</button>':IC.ok+i.ok)+'</li>').join('')+'</ul>';
  $('#ck-w').innerHTML='<b>알리는 것</b><ul class="chk">'+(x.w.map(i=>'<li class="x">'+IC.no+'<button type="button" data-to="'+i[2]+'">'+i[1]+'</button></li>').join('')||'<li>'+IC.ok+'없음</li>')+'</ul>';
- $('#ck-t').textContent=w?'승인 담당자가 검토하고 있습니다':(x.b.length?'승인 요청을 막는 곳이 '+x.b.length+'곳 있습니다':'승인을 요청할 수 있습니다')+(x.w.length?', 보완하면 좋은 곳 '+x.w.length+'곳':'');
+ $('#ck-t').textContent=w?'승인 담당자가 검토하고 있습니다':(x.b.length?'승인 요청을 막는 곳이 '+x.b.length+'곳 있습니다':r.st==='open'&&!changed?'승인을 마친 자료입니다':'승인을 요청할 수 있습니다')+(x.w.length?', 보완하면 좋은 곳 '+x.w.length+'곳':'');
  $('#ap').hidden=ed||!w;$('#ap').href='approvals.html?r='+r.id;$('#rq').hidden=!ed&&w;$('#rq').disabled=!!x.b.length||w||(r.st==='open'&&!changed);$('#rq').textContent=w?'검토를 기다리고 있습니다':'승인 요청 보내기';
  $('#jump').innerHTML=['자료 정보','권리와 공개','연결','파일'].map((n,i)=>{const b=x.b.filter(v=>SC[v.to]===i+1).length,q=x.w.filter(v=>SC[v[2]]===i+1).length;return '<button type="button" data-j="'+(i+1)+'"><b>'+(i+1)+'</b> '+n+(b?'<span class="miss">'+IC.stop+'막힘 '+b+'</span>':q?'<span class="dim">알림 '+q+'</span>':'')+'</button>'}).join('');
  $('#h1').textContent=r._new&&!r.id?'새 자료 등록':'자료 등록·수정';$('#hst').innerHTML=mark(r.st);
  $('#no').textContent=r.no||(r.ty?A.nextNo(r.ty)+' (저장하면 정해집니다)':'자료번호는 유형을 고르면 정해집니다');
  $('#sz').textContent=hasImg&&r.sz?'원본 '+r.sz:'';
- const live=!r._new&&A.seen(r)?' 그 전까지 방문자에게는 지난번에 승인한 내용이 보입니다.':'';
+ const on=!r._new&&A.seen(r),mu=on&&changed?A.must(r):'',live=mu?'':on?' 그 전까지 방문자에게는 지난번에 승인한 내용이 보입니다.':'';
+ $('#pbx').innerHTML=r.id?A.pubbox(r.id):'<div class="pubx"><span>'+IC.closed+'<span><b>아직 저장하지 않은 자료입니다</b></span></span></div>';
  $('#now').innerHTML=!ed&&w?'등록 담당자가 승인을 요청한 자료입니다.<small>내용을 고칠 수도 있고, 승인 화면에서 승인하거나 돌려보낼 수 있습니다.</small>'
  :w?'승인 담당자가 검토하고 있습니다.<small>고쳐서 저장하면 요청을 거두고 작성 중으로 돌아갑니다.</small>'
  :!r.id&&!hasImg&&!r.t?'파일을 고르고 1번부터 차례로 채워 주세요.<small>자료명과 유형만 적으면 저장해 두고 나중에 이어 쓸 수 있습니다.</small>'
+ :mu?'저장하면 방문자 화면에서 바로 내려갑니다.<small>'+mu+'. 다시 승인할 때까지 보이지 않습니다.'+(x.b.length?' '+esc(x.b[0].why):'')+'</small>'
  :x.b.length?esc(x.b[0].why)+'<small>막는 곳을 고치면 승인을 요청할 수 있습니다.'+live+'</small>'
  :A.back(r.id)?'의견을 읽고 고친 뒤 다시 요청해 주세요.<small>'+(x.w.length?'보완하면 좋은 곳: '+x.w.map(i=>i[1]).join(', '):'보완할 곳은 없습니다.')+'</small>'
- :r.st==='open'?(changed?'고친 내용을 저장해 주세요.<small>저장하면 작성 중으로 돌아가고, 다시 승인받은 뒤에 방문자 화면에 나옵니다.</small>':(r.vs==='open'?'지금 방문자에게 공개된 자료입니다.':'승인을 마친 '+VS[r.vs]+' 자료입니다.')+'<small>고쳐서 저장하면 작성 중으로 돌아가 다시 승인받습니다.</small>')
+ :r.st==='open'?(changed?'고친 내용을 저장해 주세요.<small>저장하면 작성 중으로 돌아갑니다. 다시 승인받을 때까지 방문자에게는 지난번에 승인한 내용이 보입니다.</small>':(r.vs==='open'?'지금 방문자에게 공개된 자료입니다.':'승인을 마친 '+VS[r.vs]+' 자료입니다.')+'<small>고쳐서 저장하면 작성 중으로 돌아가 다시 승인받습니다.</small>')
  :'승인을 요청할 수 있습니다.<small>'+(x.w.length?'알리는 것은 비워 둔 채로도 요청할 수 있습니다.':'빈 곳 없이 모두 채웠습니다.')+live+'</small>';
 }
 function hist(){
@@ -107,7 +109,7 @@ $('#zoom').onclick=()=>A.box('bg',r.t||'사진 크게 보기','<img src="'+$('#i
 function store(){
  read();const m=!r.t?'t':!r.ty?'ty':'';
  if(m){$('#'+m).focus();A.toast((r.t?'자료 유형을 골라야':'자료명을 적어야')+' 저장할 수 있습니다.');return false}
- if(!r.id){r.id='new'+(S.add.length+1);r.no=A.nextNo(r.ty);const x=A.own(r);S.add.push(Object.assign(x,{_new:1,st:'draft',im:0}));D.recs.push(r);A.addLog('자료',r.t,'','draft','새 자료를 등록함',r.id);history.replaceState(null,'','item.html?id='+r.id)}
+ if(!r.id){r.id='new'+(++S.seq);r.no=A.nextNo(r.ty);const x=A.own(r);S.add.push(Object.assign(x,{_new:1,st:'draft',im:0}));D.recs.push(r);A.addLog('자료',r.t,'','draft','새 자료를 등록함',r.id);history.replaceState(null,'','item.html?id='+r.id)}
  A.keep(r,r.id);changed=false;return true;
 }
 $('#sv').onclick=()=>{
@@ -116,12 +118,13 @@ $('#sv').onclick=()=>{
  let m='저장했습니다.';
  if(was==='open'&&any){A.setSt(r.id,'draft');A.addLog('자료',r.t,'open','draft',right?'권리와 공개 정보를 고침':'공개한 자료를 고침',r.id);m=(right?'권리 정보를 고쳤습니다. ':'저장했습니다. ')+'작성 중으로 돌아가 다시 승인받습니다.'}
  if(was==='wait'&&any&&S.role==='editor'){A.decide(r.id,'요청 거둠','고치려고 요청을 거둠');m='저장했습니다. 요청을 거두고 작성 중으로 돌아갔습니다.'}
+ const pl=any||r.st!=='open'?A.pull(r):'';if(pl)m='저장했습니다. 방문자 화면에서 바로 내렸습니다. '+pl+'.';
  A.draw();hist();files();draw();A.toast(m)};
-$('#rq').onclick=()=>{if(chk().b.length||!store())return;
+$('#rq').onclick=()=>{if(chk().b.length||!store())return;A.pull(r);
  const ch=A.diff(r,A.RF),bk=A.back(r.id);
  A.send({id:r.id,kind:'자료',t:r.t,img:r.im?r.id:'',link:'item.html?id='+r.id,ch,note:bk?'의견대로 고쳐 다시 요청했습니다.':r._new?'새로 등록한 자료입니다.':'고친 내용을 확인해 주세요.',past:bk?'지난 요청은 '+bk[0].slice(0,10)+'에 돌려보냈습니다. '+bk[6]:''});
  hist();files();draw()};
-drawCs();files();hist();draw();document.addEventListener('role',draw);
+drawCs();files();hist();draw();document.addEventListener('role',draw);document.addEventListener('down',()=>{radio('vs',r.vs);hist();draw()});
 /* 왼쪽 칸은 스크롤을 따라와 고친 내용이 바로 보인다 */
 const L=$('.item>div'),stick=()=>{L.style.top=Math.min(76,innerHeight-L.offsetHeight-150)+'px'};
 new ResizeObserver(stick).observe(L);addEventListener('resize',stick);

@@ -2,9 +2,10 @@
 (function(){
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY='sch-admin-3',copy=o=>JSON.parse(JSON.stringify(o));
-/* st 상태, ed 지금 고치는 값, base 마지막으로 승인한 값, pb 방문자에게 보이는지, add·addE 새로 쓴 자료와 연혁 */
-const START={role:'editor',st:{},ed:{},base:{},pb:{},add:[],addE:[],hide:{},log:[],req:[]};
+const KEY='sch-admin-4',copy=o=>JSON.parse(JSON.stringify(o));
+/* st 상태, ed 지금 고치는 값, base 마지막으로 승인한 값(승인본), pb 방문자에게 보이는지(승인본의 「방문자에게 보임」), add·addE 새로 쓴 자료와 연혁,
+   al 고친 다른 표기, so 이야기 순서, set 화면 설정, imp 일괄 등록 기록, seq 새 항목 차례 */
+const START={role:'editor',st:{},ed:{},base:{},pb:{},add:[],addE:[],hide:{},log:[],req:[],al:{},so:null,set:{},imp:[],seq:0};
 let S;try{S=Object.assign(copy(START),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=copy(START)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -17,7 +18,7 @@ const LIST={ty:['사진','문서','간행물','영상·음성','구술','박물�
  aq:['부서 이관','개인 기증','단체 기증','구술 채록','웹 수집','대여 복제','구입','확인 중'],
  of:['인화 사진','필름 원판','슬라이드','종이 문서','책자','디지털 파일','실물'],
  ck:['초상','구술','이용 허락'],cs:['전체 공개','교내 열람','50년사 인용만','연구 목적 열람','비공개','확인 중'],
- kw:['연혁','개교','교명 변경','대학 운영','건학이념','설립자','총장·학장','학교법인','의료','병원','캠퍼스','건물','학생생활','동아리','축제','행사','입학식','졸업식'],
+ kw:['연혁','개교','교명 변경','대학 운영','건학이념','설립자','총장·학장','학교법인','의료','병원','캠퍼스','건물','학생생활','동아리','축제','행사','입학식','졸업식','봉사','교육'],
  pf:['교육 성과','연구 성과','산학협력 성과','봉사 성과'],ro:['관련','생산자','구술자'],
  cat:['조직·제도','총장·이사장','사업·연구·산학','평가·수상','국제교류','병원·의료','시설·캠퍼스','교육·학사']};
 const CODE={'사진':'PH','문서':'DC','간행물':'PB','영상·음성':'AV','구술':'OH','박물·기념품':'MO','홈페이지 공개 자료':'WB'};
@@ -41,15 +42,18 @@ const vmark=v=>'<span class="st v-'+v+'">'+IC[v==='open'?'eye':v==='limit'?'lock
 
 /* ---- 자료: 지금 값(r)과 마지막으로 승인한 값(r._b) ---- */
 const own=o=>{const x={};Object.keys(o).forEach(k=>{if(k[0]!=='_'&&k!=='st')x[k]=o[k]});return copy(x)};
-const load=(o,k)=>{o._b=Object.assign(own(o),S.base[k]);if(S.ed[k])Object.assign(o,copy(S.ed[k]));if(S.st[k])o.st=S.st[k];return o};
+const load=(o,k)=>{o._b=Object.assign(o._new?{}:own(o),S.base[k]);if(S.ed[k])Object.assign(o,copy(S.ed[k]));if(S.st[k])o.st=S.st[k];return o};
 S.add.forEach(r=>D.recs.push(copy(r)));
 D.recs.forEach(r=>{r.ro=r.ro||{};load(r,r.id)});
 const rec=id=>D.recs.find(r=>r.id===id);
-/* 방문자에게 보이는 자료: 승인한 상태와 공개 수준이 모두 공개인 것 */
-const seen=r=>r.id in S.pb?!!S.pb[r.id]:!r._new&&(r._b||r).vs==='open';
+const addRec=x=>{S.add.push(Object.assign(own(x),{_new:1,st:'draft',im:0}));const r=load(Object.assign(copy(S.add[S.add.length-1])),x.id);D.recs.push(r);return r};
+/* 방문자에게 보이는 것: 마지막으로 승인한 내용이 있고 내리지 않은 것. 자료는 승인한 공개 수준이 공개, 인물은 공개 여부가 공개라야 한다 */
+const kid=o=>o.k||o.id;
+const seen=r=>kid(r) in S.pb?!!S.pb[kid(r)]:r._new?false:r.ty!==undefined?(r._b||r).vs==='open':r.tm?!!r._b.pub:true;
 const shown=()=>D.recs.filter(seen).length,busy=()=>D.recs.filter(r=>r.st!=='open'&&seen(r)).length;
 const thumb=r=>r&&r.im?'<img class="th" src="img/'+r.id+'.webp" alt="">':'<span class="th doc">'+(r?r.ty.split(' ')[0]:'')+'</span>';
-const ERA=[['뜻을 세우다','~1989',0,1989],['배움터를 넓히다','1990~1999',1990,1999],['강의실을 넘다','2000~2013',2000,2013],['세상과 만나다','2014~2022',2014,2022],['새 길을 열다','2023~',2023,9999]];
+const ERA0=[['뜻을 세우다','~1989',0,1989],['배움터를 넓히다','1990~1999',1990,1999],['강의실을 넘다','2000~2013',2000,2013],['세상과 만나다','2014~2022',2014,2022],['새 길을 열다','2023~',2023,9999]];
+const ERA=ERA0.map((e,i)=>{const n=(S.set['시대 '+(i+1)+' 이름']||[])[0];return n?[n].concat(e.slice(1)):e});
 const eraOf=y=>ERA.findIndex(e=>y>=e[2]&&y<=e[3]);
 /* 시기. 엑셀 양식(build_xlsx.py)과 같은 규칙: 1978, 1978-03, 1978-03-15. 있는 날짜만 받는다.
    span이 1이면 1978~1979처럼 물결표로 이은 범위도 받는다. 앞뒤 모두 아는 만큼만 적고, 뒤가 앞보다 이르면 안 된다 */
@@ -85,13 +89,17 @@ const check=r=>({block:RULES.map((x,i)=>({t:x[0],ok:['권리 상태 통과','제
 const blocked=r=>RULES.some(x=>x[1](r));
 
 /* ---- 연혁 ---- */
-const E=D.events.map((e,i)=>Object.assign({i,k:'ev'+i,no:'TL-'+String(i+1).padStart(4,'0'),d:e[0],dn:'',t:e[1],c:e[2],mj:!!e[3],bd:'',ok:false,sty:[],pp:[],og:[],sp:[],sr:[],im:'',dept:0,st:'open'},D.evi[i]));
-S.addE.forEach(e=>E.push(Object.assign(copy(e),{_new:1})));
+const E=D.events.map((e,i)=>Object.assign({i,k:'ev'+i,no:'TL-'+String(i+1).padStart(4,'0'),d:e[0],dn:'',t:e[1],ti:'',c:e[2],mj:!!e[3],bd:'',ok:false,sty:[],pp:[],og:[],sp:[],sr:[],im:'',dept:0,st:'open'},D.evi[i]));
+S.addE.forEach(e=>E.push(Object.assign(copy(e),S.base[e.k]?{}:{_new:1})));
 const EV79=E.find(e=>e.d==='1979.09.20'&&e.t.includes('물리학과'));EV79.st='wait';
 E.forEach(e=>{load(e,e.k);e.y=+e.d.slice(0,4)});
+const nextEv=()=>'TL-'+String(1+Math.max(0,...E.map(e=>+e.no.slice(3)))).padStart(4,'0');
+const addEv=x=>{S.addE.push(own(x));S.addE[S.addE.length-1].st='draft';const e=load(Object.assign(copy(S.addE[S.addE.length-1]),{_new:1}),x.k);e.y=+e.d.slice(0,4);E.push(e);return e};
 /* ---- 인물 ---- */
 const P=D.people;P.forEach(p=>{p.k='p_'+p.id;p.pub=1;p.sr=[];p.st=p.n==='서석조'?'wait':'open';load(p,p.k)});
-const pubP=p=>p._b.pub;
+const pubP=seen;
+/* 이야기 순서. 번호는 주소에 쓰는 고정 값이고, 화면에 놓이는 차례만 바꾼다 */
+const order=()=>S.so||D.stories.slice().sort((a,b)=>a[7]-b[7]).map(s=>s[0]);
 
 /* ---- 승인 요청. 화면에서 새로 보낸 요청은 앞에 붙는다 ---- */
 const N=(rec('library_front')||{}).t;
@@ -131,14 +139,33 @@ const send=q=>{const o=find(q.id),from=o?o.st:S.st[q.id]||'draft';setSt(q.id,'wa
  S.req=S.req.filter(x=>x.id!==q.id);S.req.unshift(Object.assign({when:log()[0][0]},q));delete S.hide[q.id];save();draw();toast('승인을 요청했습니다. 승인 담당자의 오늘 할 일에 올라갑니다.')};
 /* 승인, 반려, 요청 거두기 */
 const decide=(id,act,why)=>{const r=pending().find(x=>x.id===id),o=find(id),to=act==='승인'?'open':'draft';S.req=S.req.filter(x=>x.id!==id);S.hide[id]=1;setSt(id,to);
- if(act==='승인'&&o){S.base[id]=own(o);o._b=own(o);if(rec(id)){S.pb[id]=o.vs==='open'?1:0;delete o._new;const a=S.add.find(x=>x.id===id);if(a)delete a._new}}
+ if(act==='승인'){S.pb[id]=rec(id)?(o.vs==='open'?1:0):o&&o.tm?(o.pub?1:0):1;if(o){S.base[id]=own(o);o._b=own(o);delete o._new;const a=S.add.find(x=>x.id===id);if(a)delete a._new}}
  addLog(r.kind,o&&rec(id)?o.t:r.t,'wait',to,why,id,act,act==='승인'&&rec(id)?o.vs:'');draw()};
-/* 공개 중지: 바로 비공개로 바뀐다 */
-const stop=(id,why)=>{const r=rec(id);r.vs='closed';S.ed[id]=own(r);r._b.vs='closed';S.base[id]=Object.assign({},r._b);S.pb[id]=0;addLog('자료',r.t,r.st,r.st,why,id,'공개 중지','closed')};
+/* 공개 중지: 바로 내려가고 다시 승인할 때까지 보이지 않는다. keep이면 공개 수준은 그대로 두고, 아니면 자료를 비공개로 바꾼다 */
+const nameOf=id=>{const o=find(id);return id.startsWith('story')?(D.stories[+id.slice(5)-1]||[])[1]:o?(rec(id)?o.t:o.n||o.t):''};
+const kindOf=id=>rec(id)?'자료':id.startsWith('story')?'이야기':id.startsWith('p_')?'이끈 사람들':'연혁';
+const stop=(id,why,keep)=>{const r=rec(id),o=find(id),from=o?o.st:S.st[id]||'draft',to=from==='open'?'draft':from;
+ if(r&&!keep){r.vs='closed';S.ed[id]=own(r);r._b.vs='closed';S.base[id]=Object.assign({},r._b)}
+ S.pb[id]=0;setSt(id,to);addLog(kindOf(id),nameOf(id),from,to,why,id,'공개 중지',r&&!keep?'closed':'')};
+/* 저장하는 순간 바로 내려야 하는 까닭. 없으면 지난 승인본을 계속 보인다 */
+const must=r=>r.vs!=='open'?'공개 수준을 '+VS[r.vs]+'로 낮춤':r.pv?'개인정보가 보임':!r.rs||r.rs==='확인 중'||r.rs==='권리 미확보'?'권리가 확인되지 않음':r.cs.some(c=>c[4])?'동의한 분이 중지를 요청함':'';
+const pull=r=>{const w=must(r);if(!w||!seen(r))return '';S.pb[r.id]=0;addLog('자료',r.t,r.st,r.st,w,r.id,'공개 중지',r.vs==='open'?'':r.vs);return w};
+/* 지금 방문자에게 무엇이 보이는지 한 줄로. on 보임, t 제목, h 덧붙임 */
+function pubst(id){
+ const o=find(id)||{k:id},st=o.st||S.st[id]||'draft',on=seen(o),L=log(),a=L.findIndex(l=>l[7]===id&&l[8]==='승인'),b=L.findIndex(l=>l[7]===id&&l[8]==='공개 중지'),at=a<0?'':L[a][0].slice(0,10)+'에 ';
+ if(on)return st==='open'?{on,t:'승인한 내용이 방문자에게 보입니다',s:'보이는 중',h:''}:{on,t:'지난번에 승인한 내용이 방문자에게 보입니다',s:'지난 승인본이 보임',h:(at?at+'승인한 내용입니다. ':'')+'고친 내용은 다시 승인한 뒤에 바뀝니다.'};
+ if(b>=0&&(a<0||b<a))return {on,down:1,t:'방문자 화면에서 내려 두었습니다',s:'내려 둠',h:L[b][0]+'. '+L[b][6]+'. 다시 승인할 때까지 보이지 않습니다.'};
+ if(o._new||!o._b)return {on,t:'아직 승인한 적이 없어 방문자에게 보이지 않습니다',s:'처음 승인',h:'승인하면 처음 공개됩니다.'};
+ return {on,t:'방문자에게 보이지 않습니다',s:'보이지 않음',h:rec(id)?'승인을 마친 '+VS[o._b.vs]+' 자료입니다.':'비공개로 정한 내용입니다.'};
+}
+const pubbox=id=>{const p=pubst(id);return '<div class="pubx'+(p.down?' down':p.on?' on':'')+'"><span>'+IC[p.on?'eye':'closed']+'<span><b>'+p.t+'</b>'+(p.h?'<br><span class="sm">'+esc(p.h)+'</span>':'')+'</span></span>'+(p.on?(S.role==='editor'?'<span class="sm dim">권리나 개인정보 문제가 있으면 승인 담당자에게 바로 알려 주세요.</span>':'<button type="button" class="b s no" data-down="'+id+'">바로 내리기</button>'):'')+'</div>'};
+/* 바로 내리기. 까닭을 고르고 적어야 내려간다 */
+const DOWN=['권리 문제','개인정보 문제','공개 중지 요청'];
+const down=id=>askWhy({title:'방문자 화면에서 바로 내리기',text:'「'+esc(nameOf(id))+'」'+jo(nameOf(id),'을','를').slice(-1)+' 지금 바로 내립니다. 지난번에 승인한 내용도 함께 빠지고, 다시 승인할 때까지 보이지 않습니다.',pick:['내리는 까닭',DOWN],label:'자세한 내용',go:'바로 내리기'},w=>{stop(id,w,1);draw();document.dispatchEvent(new CustomEvent('down',{detail:id}));toast('방문자 화면에서 바로 내렸습니다.')});
 
 /* ---- 고치기 전과 뒤 ---- */
 const cons=c=>c.map(x=>x[0]+' 동의서('+(x[1]||'범위 비어 있음')+(x[2]?', '+x[2]:'')+(x[4]?', 중지 요청 '+x[4]:'')+')').join(', ');
-const RF=[['t','자료명'],['ty','유형'],['kd','세부 유형'],['ex','분량'],['du','재생 시간'],['dt','시기'],['es','시기 추정',x=>x?'추정':'추정 아님'],['bk','간행물 서지',x=>x?x.filter(Boolean).join(', '):''],['cr','만든 사람'],['ho','소장처'],['so','출처'],['aq','수집 경위'],['of','원본 형태'],['de','자료 설명'],['al','대체 텍스트'],
+const RF=[['t','자료명'],['ty','유형'],['kd','세부 유형'],['ex','분량'],['du','재생 시간'],['dt','시기'],['es','시기 추정',x=>x?'추정':'추정 아님'],['bk','간행물 서지',x=>x?x.filter(Boolean).join(', '):''],['cr','만든 사람'],['ho','소장처'],['so','출처'],['fn','보존용의 원래 파일 이름'],['fw','서비스용의 원래 파일 이름'],['aq','수집 경위'],['of','원본 형태'],['de','자료 설명'],['al','대체 텍스트'],
  ['rs','권리 상태'],['rh','권리자'],['ut','이용 조건'],['fc','알아볼 수 있는 얼굴',x=>x?'있음':'없음'],['pv','개인정보 노출',x=>x?'보임':'보이지 않음'],['cs','동의·허락서',cons],['vs','공개 수준',x=>VS[x]],['vr','제한 사유'],['dl','내려받기 허락',x=>x?'허락':'허락하지 않음'],
  ['kw','주제어'],['pf','성과'],['pe','관련 인물'],['og','관련 조직'],['sp','관련 공간'],['sr','시리즈'],['df','비식별 처리',x=>x?'가린 사본':'가리지 않음']];
 const RIGHT=['rs','rh','ut','fc','pv','cs','vs','vr','dl'];
@@ -161,7 +188,7 @@ function nav(){
  const cur=page==='approvals'&&location.hash==='#roles'?'roles':page;
  return A.map(([h,l])=>(h?'<h2>'+h+'</h2>':'')+'<ul>'+l.map(x=>'<li><a href="'+x[2]+'"'+(x[0]===cur?' aria-current="page"':'')+'>'+x[1]+(x[3]?'<i'+(x[4]?' class="off"':'')+'>'+x[3]+(x[4]?'':'<span class="sr">건</span>')+'</i>':'')+'</a></li>').join('')+'</ul>').join('');
 }
-document.body.insertAdjacentHTML('afterbegin','<a class="skip" href="#m">본문으로 가기</a><div class="side"><a class="brand" href="index.html"><span><img src="img/logo_emblem_white.webp" alt="" width="22" height="22"><img src="img/logo_wordmark_white.webp" alt="순천향대학교" width="150" height="22"></span><b>50주년 디지털 역사관 관리</b></a><nav aria-label="관리 메뉴"></nav><p class="out"><a href="../site/home.html" target="_blank" rel="noopener">방문자 화면 열기 ↗</a><small>시연용 화면입니다. 상태, 권리와 동의서, 승인 기록은 예시입니다.</small></p></div><header class="top"><p class="crumb">'+crumb+'</p><div class="role"><span id="rl">지금 역할</span><div class="seg" role="group" aria-labelledby="rl">'+Object.keys(ROLE).map(k=>'<button type="button" data-r="'+k+'">'+ROLE[k]+'</button>').join('')+'</div></div></header>');
+document.body.insertAdjacentHTML('afterbegin','<a class="skip" href="#m">본문으로 가기</a><div class="side"><a class="brand" href="index.html"><span><img src="img/logo_emblem_white.webp" alt="" width="22" height="22"><img src="img/logo_wordmark_white.webp" alt="순천향대학교" width="150" height="22"></span><b>50주년 디지털 역사관 관리</b></a><nav aria-label="관리 메뉴"></nav><p class="out"><a href="../site/home.html" target="_blank" rel="noopener">방문자 화면 열기 ↗</a></p></div><header class="top"><p class="crumb">'+crumb+'</p><div class="role"><span id="rl">지금 역할</span><div class="seg" role="group" aria-labelledby="rl">'+Object.keys(ROLE).map(k=>'<button type="button" data-r="'+k+'">'+ROLE[k]+'</button>').join('')+'</div></div></header>');
 if(document.body.classList.contains('rs')){$('.brand').insertAdjacentHTML('afterend','<button type="button" class="mn" aria-expanded="false">메뉴</button>');$('.mn').onclick=e=>e.target.setAttribute('aria-expanded',document.body.classList.toggle('mo'))}
 document.body.insertAdjacentHTML('beforeend','<div class="toast" role="status" aria-live="polite"></div>');
 function draw(){
@@ -189,6 +216,8 @@ document.addEventListener('click',e=>{
  const m=e.target.closest('[data-toast]');if(m)toast(m.dataset.toast);
  const s=e.target.closest('.tg');if(s&&!s.disabled){s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');s.dispatchEvent(new Event('change',{bubbles:true}))}
  const f=e.target.closest('[data-consent]');if(f)consent(f.dataset.consent);
+ const w=e.target.closest('[data-down]');if(w)down(w.dataset.down);
+ const u=e.target.closest('[data-names]');if(u)names(u.dataset.names);
 });
 /* ---- 창: 기록관 자료 고르기, 동의서 보기, 까닭 묻기 ---- */
 const box=(id,h,b)=>{let d=$('#'+id);if(!d){document.body.insertAdjacentHTML('beforeend','<dialog id="'+id+'" aria-labelledby="'+id+'-t"><div class="dl-h"><h2 id="'+id+'-t"></h2><button type="button" class="b s" data-close>닫기</button></div><div class="dl-b"></div></dialog>');d=$('#'+id)}$('#'+id+'-t').textContent=h;$('.dl-b',d).innerHTML=b;d.showModal();return d};
@@ -204,19 +233,38 @@ function pickRec(o,fn){
  if(o.multi)$('#pr-ok').onclick=()=>{d.close();fn(sel)};
  go();$('#pr-q').focus();
 }
-const consent=f=>{box('cf','동의서 보기','<p class="warn" style="margin-bottom:14px"><b>시연용 보기 양식입니다.</b> 이름과 서명이 없는 빈 양식입니다. 실제 동의서는 비공개 저장소에 두고 이 화면에서만 엽니다.</p><iframe src="docs/'+esc(f)+'" title="동의서 보기 양식" class="cfr"></iframe><p style="margin-top:12px"><a href="docs/'+esc(f)+'" target="_blank" rel="noopener">새 창에서 크게 보기 ↗</a></p>')};
-function askWhy(o,fn){const d=box('aw',o.title,'<form method="dialog" novalidate><p style="margin-bottom:14px">'+o.text+'</p><div class="f"><label for="aw-w">'+o.label+'<em>필수</em></label><textarea id="aw-w" rows="2"></textarea></div><p style="display:flex;gap:10px"><button type="submit" class="b p">'+o.go+'</button><button type="button" class="b" data-close>그만두기</button></p></form>');
- $('form',d).onsubmit=e=>{const v=$('#aw-w').value.trim();if(!v){e.preventDefault();$('#aw-w').classList.add('bad');$('#aw-w').focus();toast('까닭을 적어 주세요.');return}d.close();fn(v)};$('#aw-w').focus()}
+const consent=f=>{box('cf','동의서 보기','<p class="warn" style="margin-bottom:14px"><b>보기 양식입니다.</b> 이름과 서명이 없는 빈 양식입니다. 실제 동의서는 비공개 저장소에 두고 이 화면에서만 엽니다.</p><iframe src="docs/'+esc(f)+'" title="동의서 보기 양식" class="cfr"></iframe><p style="margin-top:12px"><a href="docs/'+esc(f)+'" target="_blank" rel="noopener">새 창에서 크게 보기 ↗</a></p>')};
+function askWhy(o,fn){const d=box('aw',o.title,'<form method="dialog" novalidate><p style="margin-bottom:14px">'+o.text+'</p>'+(o.pick?'<div class="f"><span class="l" id="aw-p">'+o.pick[0]+'<em>필수</em></span><div class="opt" role="radiogroup" aria-labelledby="aw-p">'+o.pick[1].map(x=>'<label><input type="radio" name="aw-p" value="'+x+'"><span>'+x+'</span></label>').join('')+'</div></div>':'')+'<div class="f"><label for="aw-w">'+o.label+'<em>필수</em></label><textarea id="aw-w" rows="2"></textarea></div><p style="display:flex;gap:10px"><button type="submit" class="b p">'+o.go+'</button><button type="button" class="b" data-close>그만두기</button></p></form>');
+ $('form',d).onsubmit=e=>{const v=$('#aw-w').value.trim(),k=$('[name=aw-p]:checked',d);if(o.pick&&!k){e.preventDefault();$('[name=aw-p]',d).focus();toast(o.pick[0]+'을 골라 주세요.');return}if(!v){e.preventDefault();$('#aw-w').classList.add('bad');$('#aw-w').focus();toast('까닭을 적어 주세요.');return}d.close();fn((k?k.value+'. ':'')+v)};(o.pick?$('[name=aw-p]',d):$('#aw-w')).focus()}
 
-/* ---- 연결 칸: 목록에서 고르면 이름표가 붙는다. kind: pe 인물, og 조직, sp 공간 ---- */
-const AUTH={pe:[['',P.map(p=>[p.n,p.ti])]],
- og:Object.entries(D.auth.og.reduce((a,o)=>{(a[o[1]]=a[o[1]]||[]).push([o[0],o[3]?'앞 이름 '+o[3]:o[2]]);return a},{})),
- sp:[['',D.auth.sp.map(x=>[x,''])]]};
+/* ---- 인물·조직·공간의 이름. 이름은 하나만 쓰고, 옛 이름과 줄인 이름은 다른 표기로 둔다 ----
+   다른 표기: [표기, 쓴 때]. 쓴 때는 자료에 적힌 것만 넣고 모르면 비운다 */
+const NM={og:D.auth.og.map(o=>({n:o[0],k:o[1],p:o[2],b:o[3],a:S.al['og/'+o[0]]||o[4]})),sp:D.auth.sp.map(o=>({n:o[0],k:'',p:'',b:'',a:S.al['sp/'+o[0]]||o[1]}))};
+const canon=(kind,w)=>{const x=(NM[kind]||[]).find(o=>o.n===w||o.a.some(a=>a[0]===w));return kind==='pe'?(P.some(p=>p.n===w)?w:''):x?x.n:kind==='sp'?canon('og',w):''};
+/* 자료를 찾을 때 견주는 글: 이은 인물, 조직, 공간의 이름과 다른 표기 */
+const words=r=>r.pe.concat(['og','sp'].flatMap(k=>r[k].flatMap(n=>{const o=NM[k].find(x=>x.n===n);return [n].concat(o?o.a.map(a=>a[0]):[])}))).join(' ');
+const KIND=()=>[...new Set(NM.og.map(o=>o.k))];
+const alt=o=>o.a.length?'다른 표기 '+o.a.map(a=>a[0]).join(', '):o.b?'앞선 조직 '+o.b:o.p;
+const AUTH={pe:()=>[['',P.map(p=>[p.n,p.ti])]],og:()=>KIND().map(k=>[k,NM.og.filter(o=>o.k===k).map(o=>[o.n,alt(o)])]),sp:()=>[['',NM.sp.map(o=>[o.n,alt(o)])]]};
+function names(kind){
+ const T={og:'조직',sp:'공간'}[kind],d=box('nl',T+' 이름과 다른 표기','<p class="dim" style="margin-bottom:14px">이름은 하나만 쓰고 옛 이름과 줄인 이름은 다른 표기로 둡니다. 어느 이름으로 찾아도 같은 자료가 나옵니다. 쓴 때는 자료에서 확인한 것만 적고 모르면 비워 둡니다.</p><div class="tools"><label class="sr" for="nl-q">이름 찾기</label><input type="search" id="nl-q" placeholder="이름이나 다른 표기로 찾기"><span class="r dim" id="nl-n" role="status"></span></div><div id="nl-l"></div>');
+ const L=NM[kind],inp=(i,j,f,v,l,p)=>'<input type="text" data-a="'+i+','+j+','+f+'" value="'+esc(v)+'" aria-label="'+esc(L[i].n)+'의 '+l+'" placeholder="'+p+'">';
+ const go=()=>{const q=$('#nl-q').value.trim(),l=L.map((o,i)=>i).filter(i=>!q||(L[i].n+' '+L[i].a.map(a=>a[0]).join(' ')).includes(q)).sort((x,y)=>(L[y].a.length>0)-(L[x].a.length>0)||x-y);$('#nl-n').textContent=l.length+'곳';
+  $('#nl-l').innerHTML=l.map(i=>{const o=L[i];return '<section class="nlr"><h3>'+esc(o.n)+'<small>'+[o.k,o.p,o.b&&'앞선 조직 '+o.b].filter(Boolean).map(esc).join(', ')+'</small><button type="button" class="t sm" data-an="'+i+'">다른 표기 더하기</button></h3>'+(o.a.length?'<table><thead><tr><th>다른 표기</th><th style="width:190px">쓴 때</th><th style="width:40px"><span class="sr">빼기</span></th></tr></thead><tbody>'+o.a.map((a,j)=>'<tr><td>'+inp(i,j,0,a[0],'다른 표기','예: 옛 이름')+'</td><td>'+inp(i,j,1,a[1],'쓴 때','예: 1978~1980')+'</td><td><button type="button" class="ic" data-ax="'+i+','+j+'" aria-label="'+esc(a[0]||'빈 줄')+' 빼기">×</button></td></tr>').join('')+'</tbody></table>':'')+'</section>'}).join('')||'<p class="empty">찾는 이름이 없습니다.</p>'};
+ const put=(o,why)=>{S.al[kind+'/'+o.n]=o.a=o.a.filter(a=>a[0]||a[2]);addLog('이름 목록',o.n,'','',why,'','고침')};
+ $('#nl-q').oninput=go;
+ $('#nl-l').onclick=e=>{const n=e.target.dataset.an,x=e.target.dataset.ax;if(n){L[n].a.push(['','']);go();const f=$$('[data-a^="'+n+','+(L[n].a.length-1)+',"]')[0];f&&f.focus()}if(x){const[i,j]=x.split(',').map(Number),v=L[i].a.splice(j,1)[0];if(v[0])put(L[i],'다른 표기 「'+v[0]+'」 뺌');go()}};
+ $('#nl-l').onchange=e=>{const a=e.target.dataset.a;if(!a)return;const[i,j,f]=a.split(',').map(Number),v=e.target.value.trim(),o=L[i];
+  if(!f&&v){const c=L.find((x,z)=>x.n===v||x.a.some((y,w)=>y[0]===v&&!(z===i&&w===j)));if(c){e.target.classList.add('bad');toast('「'+v+'」'+jo(v,'은','는').slice(-1)+' 「'+c.n+'」에 이미 있습니다. 같은 이름을 두 번 넣지 않습니다.');return}}
+  if(f&&v&&!okWhen(v,1)){e.target.classList.add('bad');toast('쓴 때는 1978~1980처럼 적습니다. 모르면 비워 둡니다.');return}
+  e.target.classList.remove('bad');o.a[j][f]=v;if(o.a[j][0]){put(o,'다른 표기 「'+o.a[j][0]+'」'+(o.a[j][1]?', 쓴 때 '+o.a[j][1]:''));toast('다른 표기를 저장했습니다.')}};
+ go();
+}
 const KN={pe:'인물',og:'조직',sp:'공간'};
 function links(el,kind,o,ro){
- const a=o[kind==='pe'&&!('pe' in o)?'pp':kind],h=AUTH[kind].flatMap(x=>x[1]),note=n=>(h.find(x=>x[0]===n)||[])[1];
- el.innerHTML='<label class="l" for="lk-'+kind+'">'+(ro?'':'관련 ')+KN[kind]+'</label>'+(a.length?'<ul class="lkc">'+a.map((n,i)=>'<li><b>'+esc(n)+'</b>'+(ro&&kind!=='sp'?'<select data-ro="'+esc(n)+'" aria-label="'+esc(n)+'의 역할">'+LIST.ro.filter(x=>kind==='pe'||x!=='구술자').map(x=>'<option'+(x===(o.ro[n]||'관련')?' selected':'')+'>'+x+'</option>').join('')+'</select>':'')+'<button type="button" class="ic" data-lx="'+i+'" aria-label="'+esc(n)+' 빼기">×</button></li>').join('')+'</ul>':'')+
- '<select id="lk-'+kind+'"><option value="">목록에서 고르기</option>'+AUTH[kind].map(([t,l])=>{const x=l.filter(v=>!a.includes(v[0])).map(v=>'<option value="'+esc(v[0])+'">'+esc(v[0])+(v[1]?' ('+esc(v[1])+')':'')+'</option>').join('');return t?'<optgroup label="'+t+'">'+x+'</optgroup>':x}).join('')+'</select>';
+ const a=o[kind==='pe'&&!('pe' in o)?'pp':kind],h=AUTH[kind]().flatMap(x=>x[1]),note=n=>(h.find(x=>x[0]===n)||[])[1];
+ el.innerHTML='<label class="l" for="lk-'+kind+'">'+(ro?'':'관련 ')+KN[kind]+'</label>'+(kind==='pe'?'':'<button type="button" class="t sm nlb" data-names="'+kind+'">이름 목록</button>')+(a.length?'<ul class="lkc">'+a.map((n,i)=>'<li><b>'+esc(n)+'</b>'+(ro&&kind!=='sp'?'<select data-ro="'+esc(n)+'" aria-label="'+esc(n)+'의 역할">'+LIST.ro.filter(x=>kind==='pe'||x!=='구술자').map(x=>'<option'+(x===(o.ro[n]||'관련')?' selected':'')+'>'+x+'</option>').join('')+'</select>':'')+'<button type="button" class="ic" data-lx="'+i+'" aria-label="'+esc(n)+' 빼기">×</button></li>').join('')+'</ul>':'')+
+ '<select id="lk-'+kind+'"><option value="">목록에서 고르기</option>'+AUTH[kind]().map(([t,l])=>{const x=l.filter(v=>!a.includes(v[0])).map(v=>'<option value="'+esc(v[0])+'">'+esc(v[0])+(v[1]?' ('+esc(v[1])+')':'')+'</option>').join('');return t?'<optgroup label="'+t+'">'+x+'</optgroup>':x}).join('')+'</select>';
  el.onchange=e=>{const t=e.target;if(t.dataset.ro){o.ro[t.dataset.ro]=t.value;el.dispatchEvent(new Event('linked',{bubbles:true}));return}if(t.value){a.push(t.value);links(el,kind,o,ro);$('#lk-'+kind).focus();el.dispatchEvent(new Event('linked',{bubbles:true}))}};
  el.onclick=e=>{const x=e.target.dataset.lx;if(x===undefined)return;const n=a.splice(+x,1)[0];if(o.ro)delete o.ro[n];links(el,kind,o,ro);$('#lk-'+kind).focus();el.dispatchEvent(new Event('linked',{bubbles:true}))};
 }
@@ -230,6 +278,6 @@ const csv=(name,rows)=>{const q=x=>{x=String(x==null?'':x);if(/^[=+\-@\t]/.test(
 /* 받침에 맞는 조사 */
 const jo=(w,a,b)=>{const c=w.replace(/[^가-힣]+$/,'').charCodeAt(w.replace(/[^가-힣]+$/,'').length-1);return w+((c-0xAC00)%28?a:b)};
 const q=new URLSearchParams(location.search);
-window.A={$,$$,esc,S,save,ROLE,ST,VS,LIST,CODE,IC,mark,vmark,tagm,rec,seen,shown,busy,noDate,thumb,ERA,eraOf,okWhen,WHEN_H,day,nextNo,check,blocked,warns,signed,E,P,pubP,pending,log,addLog,back,opin,find,setSt,keep,own,send,decide,stop,cons,RF,RIGHT,same,diff,toast,tabs,MSG,news,draw,pickRec,askWhy,box,links,evid,csv,jo,q,nowT,reset(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+window.A={words,$,$$,esc,S,save,ROLE,ST,VS,LIST,CODE,IC,mark,vmark,tagm,rec,seen,shown,busy,must,pull,pubst,pubbox,down,names,canon,addRec,addEv,nextEv,order,copy,own,noDate,thumb,ERA,eraOf,okWhen,WHEN_H,day,nextNo,check,blocked,warns,signed,E,P,pubP,pending,log,addLog,back,opin,find,setSt,keep,send,decide,stop,cons,RF,RIGHT,same,diff,toast,tabs,MSG,news,draw,pickRec,askWhy,box,links,evid,csv,jo,q,nowT,reset(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 draw();
 })();
